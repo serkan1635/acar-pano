@@ -2,10 +2,21 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <title>Acar Döviz & Altın Canlı Pano</title>
+    <title>Acar Altın Canlı Pano</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #07080b; color: #ffffff; width: 100vw; height: 100vh; overflow: hidden; display: flex; flex-direction: column; padding: 45px; justify-content: space-between; }
+        body { 
+            font-family: 'Segoe UI', Arial, sans-serif; 
+            background-color: #07080b; 
+            color: #ffffff; 
+            width: 100vw; 
+            height: 100vh; 
+            overflow: hidden; 
+            display: flex; 
+            flex-direction: column; 
+            padding: 45px; 
+            justify-content: space-between; 
+        }
         .header-panel { background: linear-gradient(180deg, #1a1f26, #0f1217); border-radius: 20px; padding: 25px; display: flex; align-items: center; justify-content: center; gap: 35px; border: 3px solid #ffbd03; box-shadow: 0 15px 40px rgba(0,0,0,0.6); }
         .flag-main { font-size: 75px; } .company-info { text-align: center; } .company-name { font-size: 56px; font-weight: 900; color: #ffffff; letter-spacing: 3px; line-height: 1.1; } .company-sub { font-size: 28px; font-weight: 700; color: #ffbd03; letter-spacing: 6px; margin-top: 6px; text-transform: uppercase; }
         .board-section { background-color: #11141a; border-radius: 25px; padding: 35px; flex-grow: 1; margin: 30px 0; box-shadow: 0 25px 55px rgba(0,0,0,0.8); border: 2px solid #232933; display: flex; flex-direction: column; }
@@ -35,7 +46,7 @@
             <div class="th-text">ALIŞ (BUY)</div>
             <div class="th-text">SATIŞ (SELL)</div>
         </div>
-        <div class="gold-list" id="tabela-listesi"></div>
+        <div class="gold-list" id="altin-tabela-listesi"></div>
     </div>
     <div class="footer">SARRAFİYE VE HAS ALTIN İŞLEMLERİ</div>
 
@@ -43,7 +54,7 @@
         var svgKülçe = '<svg class="gold-icon-svg" viewBox="0 0 24 24"><path fill="#ffbd03" d="M2,21L4,15H20L22,21H2M20,13.5L18.5,9H5.5L4,13.5H20M17.1,4H6.9L5.9,7H18.1L17.1,4Z"/></svg>';
         var svgPara = '<svg class="gold-icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffbd03"/><circle cx="12" cy="12" r="7" fill="none" stroke="#11141a" stroke-width="2"/></svg>';
 
-        var altinListesi = [
+        var sarrafiyeListesi = [
             { id: 'ons', icon: svgKülçe, name: 'ONS ALTIN ($)' },
             { id: 'gram', icon: svgKülçe, name: 'GRAM ALTIN' },
             { id: 'ceyrek', icon: svgPara, name: 'ÇEYREK ALTIN' },
@@ -53,33 +64,40 @@
             { id: 'bilezik', icon: svgKülçe, name: '22 AYAR BİLEZİK' }
         ];
 
-        var listContainer = document.getElementById('tabela-listesi');
-        if (listContainer) {
-            var htmlDoldur = '';
-            for (var i = 0; i < altinListesi.length; i++) {
-                htmlDoldur += '<div class="price-row"><div class="asset-name">' + altinListesi[i].icon + '<span>' + altinListesi[i].name + '</span></div><div class="asset-price buy-color" id="b-' + altinListesi[i].id + '">0.000</div><div class="asset-price sell-color" id="s-' + altinListesi[i].id + '">0.000</div></div>';
+        var goldContainer = document.getElementById('altin-tabela-listesi');
+        if (goldContainer) {
+            var shtml = '';
+            for (var i = 0; i < sarrafiyeListesi.length; i++) {
+                shtml += '<div class="price-row">' +
+                            '<div class="asset-name">' + sarrafiyeListesi[i].icon + '<span>' + sarrafiyeListesi[i].name + '</span></div>' +
+                            '<div class="asset-price buy-color" id="gold-b-' + sarrafiyeListesi[i].id + '">0.000</div>' +
+                            '<div class="asset-price sell-color" id="gold-s-' + sarrafiyeListesi[i].id + '">0.000</div>' +
+                          '</div>';
             }
-            listContainer.innerHTML = htmlDoldur;
+            goldContainer.innerHTML = shtml;
         }
 
-        function canlıVeriCek() {
+        function altinVerileriniYukle() {
             var xhr = new XMLHttpRequest();
             xhr.open("GET", "kurlar.json?t=" + new Date().getTime(), true);
             xhr.onreadystatechange = function () {
                 if (xhr.readyState === 4 && xhr.status === 200) {
                     var data = JSON.parse(xhr.responseText);
                     if (data) {
-                        for (var j = 0; j < altinListesi.length; j++) {
-                            if(data['buy_' + altinListesi[j].id]) document.getElementById('b-' + altinListesi[j].id).innerText = data['buy_' + altinListesi[j].id];
-                            if(data['sell_' + altinListesi[j].id]) document.getElementById('s-' + altinListesi[j].id).innerText = data['sell_' + altinListesi[j].id];
+                        for (var j = 0; j < sarrafiyeListesi.length; j++) {
+                            var goldItem = sarrafiyeListesi[j];
+                            var bElement = document.getElementById('gold-b-' + goldItem.id);
+                            var sElement = document.getElementById('gold-s-' + goldItem.id);
+                            if(bElement && data['buy_' + goldItem.id]) bElement.innerText = data['buy_' + goldItem.id];
+                            if(sElement && data['sell_' + goldItem.id]) sElement.innerText = data['sell_' + goldItem.id];
                         }
                     }
                 }
             };
             xhr.send();
         }
-        setInterval(canlıVeriCek, 4000);
-        canlıVeriCek();
+        setInterval(altinVerileriniYukle, 3000);
+        altinVerileriniYukle();
     </script>
 </body>
 </html>
