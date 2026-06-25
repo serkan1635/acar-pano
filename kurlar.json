@@ -1,0 +1,20 @@
+{
+  "buy_usd": "45.000", "sell_usd": "46.990",
+  "buy_eur": "51.300", "sell_eur": "53.750",
+  "buy_chf": "55.000", "sell_chf": "58.000",
+  "buy_gbp": "59.000", "sell_gbp": "62.500",
+  "buy_cad": "31.000", "sell_cad": "34.500",
+  "buy_aud": "30.000", "sell_aud": "33.500",
+  "buy_jpy": "0.200", "sell_jpy": "0.350",
+  "buy_sar": "11.000", "sell_sar": "12.950",
+  "buy_sek": "0.000", "sell_sek": "0.000",
+  "buy_dkk": "0.000", "sell_dkk": "0.000",
+  "buy_nok": "0.000", "sell_nok": "0.000",
+  "buy_ons": "2.345,50", "sell_ons": "2.346,20",
+  "buy_gram": "6.118,07", "sell_gram": "6.250,00",
+  "buy_ceyrek": "10.003,05", "sell_ceyrek": "10.250,00",
+  "buy_yarim": "20.006,10", "sell_yarim": "20.500,00",
+  "buy_cumhuriyet": "39.889,84", "sell_cumhuriyet": "40.900,00",
+  "buy_has": "6.125,00", "sell_has": "6.155,00",
+  "buy_bilezik": "5.650,00", "sell_bilezik": "5.750,00"
+}
