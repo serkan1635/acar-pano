@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Acar Döviz & Altın Canlı Pano</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #07080b; color: #ffffff; width: 100vw; height: 100vh; overflow: hidden; display: flex; flex-direction: column; padding: 45px; justify-content: space-between; }
+        .header-panel { background: linear-gradient(180deg, #1a1f26, #0f1217); border-radius: 20px; padding: 25px; display: flex; align-items: center; justify-content: center; gap: 35px; border: 3px solid #ffbd03; box-shadow: 0 15px 40px rgba(0,0,0,0.6); }
+        .flag-main { font-size: 75px; } .company-info { text-align: center; } .company-name { font-size: 56px; font-weight: 900; color: #ffffff; letter-spacing: 3px; line-height: 1.1; } .company-sub { font-size: 28px; font-weight: 700; color: #ffbd03; letter-spacing: 6px; margin-top: 6px; text-transform: uppercase; }
+        .board-section { background-color: #11141a; border-radius: 25px; padding: 35px; flex-grow: 1; margin: 30px 0; box-shadow: 0 25px 55px rgba(0,0,0,0.8); border: 2px solid #232933; display: flex; flex-direction: column; }
+        .table-header { display: grid; grid-template-columns: 2.3fr 1.35fr 1.35fr; border-bottom: 4px solid #ffbd03; padding-bottom: 18px; margin-bottom: 10px; }
+        .th-text { font-size: 26px; font-weight: 900; text-align: right; color: #718096; letter-spacing: 1px; } .th-text:first-child { text-align: left; color: #ffbd03; }
+        .gold-list { display: flex; flex-direction: column; height: 100%; justify-content: space-between; }
+        .price-row { display: grid; grid-template-columns: 2.3fr 1.35fr 1.35fr; border-bottom: 2px solid #1c222b; padding: 22px 0; align-items: center; } .price-row:last-child { border-bottom: none; }
+        .asset-name { font-size: 28px; font-weight: 800; color: #f1f5f9; display: flex; align-items: center; gap: 25px; }
+        .gold-icon-svg { width: 55px; height: 55px; }
+        .asset-price { font-family: 'monospace', monospace; font-size: 52px; font-weight: 900; text-align: right; }
+        .buy-color { color: #00ff66; text-shadow: 0 0 15px rgba(0, 255, 102, 0.25); } .sell-color { color: #ff4545; text-shadow: 0 0 15px rgba(255, 69, 69, 0.25); }
+        .footer { text-align: center; font-size: 26px; color: #4a5568; font-weight: 800; letter-spacing: 5px; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+    <div class="header-panel">
+        <div class="flag-main">🇹🇷</div>
+        <div class="company-info">
+            <div class="company-name">ACAR DÖVİZ ALTIN A.Ş.</div>
+            <div class="company-sub">ALTIN PİYASASI</div>
+        </div>
+        <div class="flag-main">🇹🇷</div>
+    </div>
+    <div class="board-section">
+        <div class="table-header">
+            <div class="th-text">ALTIN CİNSİ</div>
+            <div class="th-text">ALIŞ (BUY)</div>
+            <div class="th-text">SATIŞ (SELL)</div>
+        </div>
+        <div class="gold-list" id="tabela-listesi"></div>
+    </div>
+    <div class="footer">SARRAFİYE VE HAS ALTIN İŞLEMLERİ</div>
+
+    <script type="text/javascript">
+        var svgKülçe = '<svg class="gold-icon-svg" viewBox="0 0 24 24"><path fill="#ffbd03" d="M2,21L4,15H20L22,21H2M20,13.5L18.5,9H5.5L4,13.5H20M17.1,4H6.9L5.9,7H18.1L17.1,4Z"/></svg>';
+        var svgPara = '<svg class="gold-icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffbd03"/><circle cx="12" cy="12" r="7" fill="none" stroke="#11141a" stroke-width="2"/></svg>';
+
+        var altinListesi = [
+            { id: 'ons', icon: svgKülçe, name: 'ONS ALTIN ($)' },
+            { id: 'gram', icon: svgKülçe, name: 'GRAM ALTIN' },
+            { id: 'ceyrek', icon: svgPara, name: 'ÇEYREK ALTIN' },
+            { id: 'yarim', icon: svgPara, name: 'YARIM ALTIN' },
+            { id: 'cumhuriyet', icon: svgPara, name: 'CUMHURİYET ALTINI' },
+            { id: 'has', icon: svgKülçe, name: '24 AYAR HAS ALTIN' },
+            { id: 'bilezik', icon: svgKülçe, name: '22 AYAR BİLEZİK' }
+        ];
+
+        var listContainer = document.getElementById('tabela-listesi');
+        if (listContainer) {
+            var htmlDoldur = '';
+            for (var i = 0; i < altinListesi.length; i++) {
+                htmlDoldur += '<div class="price-row"><div class="asset-name">' + altinListesi[i].icon + '<span>' + altinListesi[i].name + '</span></div><div class="asset-price buy-color" id="b-' + altinListesi[i].id + '">0.000</div><div class="asset-price sell-color" id="s-' + altinListesi[i].id + '">0.000</div></div>';
+            }
+            listContainer.innerHTML = htmlDoldur;
+        }
+
+        function canlıVeriCek() {
+            var xhr = new XMLHttpRequest();
+            xhr.open("GET", "kurlar.json?t=" + new Date().getTime(), true);
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState === 4 && xhr.status === 200) {
+                    var data = JSON.parse(xhr.responseText);
+                    if (data) {
+                        for (var j = 0; j < altinListesi.length; j++) {
+                            if(data['buy_' + altinListesi[j].id]) document.getElementById('b-' + altinListesi[j].id).innerText = data['buy_' + altinListesi[j].id];
+                            if(data['sell_' + altinListesi[j].id]) document.getElementById('s-' + altinListesi[j].id).innerText = data['sell_' + altinListesi[j].id];
+                        }
+                    }
+                }
+            };
+            xhr.send();
+        }
+        setInterval(canlıVeriCek, 4000);
+        canlıVeriCek();
+    </script>
+</body>
+</html>
