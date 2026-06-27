@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acar Doviz - Altin Piyasasi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0e17;
+            --bg-secondary: #111827;
+            --gold: #ffbd03;
+            --gold-glow: rgba(255, 189, 3, 0.3);
+            --gold-soft: rgba(255, 189, 3, 0.08);
+            --green: #00e676;
+            --green-glow: rgba(0, 230, 118, 0.25);
+            --red: #ff5252;
+            --red-glow: rgba(255, 82, 82, 0.25);
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: rgba(255, 255, 255, 0.06);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(ellipse at 50% 30%, rgba(255, 189, 3, 0.06) 0%, transparent 50%),
+                        radial-gradient(ellipse at 20% 80%, rgba(255, 189, 3, 0.03) 0%, transparent 50%);
+            animation: bgShift 20s ease-in-out infinite alternate;
+            z-index: 0;
+        }
+
+        @keyframes bgShift {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(-3%, -3%) rotate(2deg); }
+        }
+
+        /* Header */
+        .header {
+            position: relative; z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 2vh 3vw;
+            background: linear-gradient(180deg, rgba(17, 24, 39, 0.98), rgba(10, 14, 23, 0.85));
+            border-bottom: 0.3vh solid var(--gold);
+            box-shadow: 0 0.4vh 3vh rgba(255, 189, 3, 0.12);
+            flex-shrink: 0;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 1.5vw;
+        }
+
+        .logo-icon {
+            width: 5vh; height: 5vh;
+            background: linear-gradient(135deg, var(--gold), #e6a800);
+            border-radius: 1.2vh;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2.5vh; font-weight: 900;
+            color: var(--bg-primary);
+            box-shadow: 0 0.4vh 1.5vh var(--gold-glow);
+        }
+
+        .company-name {
+            font-size: 2.8vh; font-weight: 900;
+            letter-spacing: 0.15vw;
+            background: linear-gradient(135deg, #fff, #e2e8f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .company-sub {
+            font-size: 1.2vh; font-weight: 700;
+            color: var(--gold);
+            letter-spacing: 0.4vw;
+            text-transform: uppercase;
+            margin-top: 0.3vh;
+        }
+
+        .header-right {
+            text-align: right;
+            display: flex; flex-direction: column;
+            align-items: flex-end; gap: 0.4vh;
+        }
+
+        .live-clock {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 3.5vh; font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: 0.2vw;
+        }
+
+        .live-date {
+            font-size: 1.2vh; font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .live-badge {
+            display: inline-flex; align-items: center; gap: 0.5vw;
+            background: rgba(0, 230, 118, 0.1);
+            border: 1px solid rgba(0, 230, 118, 0.3);
+            border-radius: 1.5vh;
+            padding: 0.3vh 1vw;
+            font-size: 1vh; font-weight: 700;
+            color: var(--green);
+            letter-spacing: 0.15vw;
+        }
+
+        .live-dot {
+            width: 0.8vh; height: 0.8vh;
+            background: var(--green);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(0, 230, 118, 0.4); }
+            50% { opacity: 0.6; box-shadow: 0 0 0 0.6vh rgba(0, 230, 118, 0); }
+        }
+
+        /* Panel Title */
+        .panel-title-bar {
+            position: relative; z-index: 1;
+            display: flex; align-items: center; justify-content: center;
+            gap: 1vw;
+            padding: 1.8vh 3vw;
+            background: var(--gold-soft);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .panel-title-icon { font-size: 2.8vh; }
+
+        .panel-title {
+            font-size: 2.5vh; font-weight: 900;
+            letter-spacing: 0.5vw;
+            color: var(--gold);
+        }
+
+        /* Column Headers */
+        .column-headers {
+            position: relative; z-index: 1;
+            display: grid;
+            grid-template-columns: 2.2fr 1fr 1fr;
+            padding: 1.2vh 3vw;
+            border-bottom: 0.2vh solid var(--border);
+            background: rgba(255, 255, 255, 0.02);
+            flex-shrink: 0;
+        }
+
+        .col-header {
+            font-size: 1.2vh; font-weight: 700;
+            color: var(--text-secondary);
+            letter-spacing: 0.2vw;
+            text-transform: uppercase;
+        }
+
+        .col-header:not(:first-child) { text-align: right; }
+
+        /* Gold List */
+        .gold-list {
+            position: relative; z-index: 1;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .price-row {
+            display: grid;
+            grid-template-columns: 2.2fr 1fr 1fr;
+            padding: 0 3vw;
+            align-items: center;
+            flex: 1;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.3s ease;
+        }
+
+        .price-row:nth-child(even) { background: rgba(255, 255, 255, 0.02); }
+        .price-row:last-child { border-bottom: none; }
+
+        .asset-info {
+            display: flex;
+            align-items: center;
+            gap: 1.5vw;
+        }
+
+        .gold-icon-wrapper {
+            width: 5vh; height: 5vh;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(255, 189, 3, 0.08);
+            border-radius: 1.2vh;
+            border: 1px solid rgba(255, 189, 3, 0.15);
+            flex-shrink: 0;
+        }
+
+        .gold-icon-wrapper svg {
+            width: 3vh; height: 3vh;
+        }
+
+        .asset-label { display: flex; flex-direction: column; gap: 0.2vh; }
+
+        .asset-code {
+            font-size: 2.2vh; font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: 0.15vw;
+        }
+
+        .asset-name {
+            font-size: 1.1vh; font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .price {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 3.2vh; font-weight: 800;
+            text-align: right;
+            transition: all 0.4s ease;
+        }
+
+        .price-buy { color: var(--green); }
+        .price-sell { color: var(--red); }
+
+        .price.flash-up { animation: flashGreen 0.7s ease; }
+        .price.flash-down { animation: flashRed 0.7s ease; }
+
+        @keyframes flashGreen {
+            0% { text-shadow: 0 0 2vh var(--green-glow); transform: scale(1.06); }
+            100% { text-shadow: none; transform: scale(1); }
+        }
+        @keyframes flashRed {
+            0% { text-shadow: 0 0 2vh var(--red-glow); transform: scale(1.06); }
+            100% { text-shadow: none; transform: scale(1); }
+        }
+
+        /* Ticker */
+        .ticker-bar {
+            position: relative; z-index: 1;
+            background: linear-gradient(90deg, rgba(17,24,39,0.98), rgba(10,14,23,0.98));
+            border-top: 0.2vh solid var(--gold);
+            padding: 1vh 0;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .ticker-content {
+            display: flex;
+            animation: tickerScroll 25s linear infinite;
+            white-space: nowrap;
+        }
+
+        .ticker-item {
+            display: inline-flex; align-items: center; gap: 0.6vw;
+            margin-right: 3vw;
+            font-size: 1.4vh; font-weight: 700;
+        }
+
+        .ticker-label { color: var(--text-secondary); }
+        .ticker-up { color: var(--green); }
+        .ticker-down { color: var(--red); }
+        .ticker-sep { color: var(--gold); margin-right: 3vw; opacity: 0.3; }
+
+        @keyframes tickerScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Footer */
+        .footer {
+            position: relative; z-index: 1;
+            text-align: center;
+            padding: 1.5vh;
+            font-size: 1.4vh; font-weight: 800;
+            color: var(--text-secondary);
+            letter-spacing: 0.4vw;
+            text-transform: uppercase;
+            background: rgba(17,24,39,0.95);
+            border-top: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo-section">
+            <div class="logo-icon">A</div>
+            <div>
+                <div class="company-name">ACAR DOVIZ ALTIN A.S.</div>
+                <div class="company-sub">Sarrafiye</div>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="live-clock" id="clock">00:00:00</div>
+            <div class="live-date" id="date">--</div>
+            <div class="live-badge"><div class="live-dot"></div>CANLI</div>
+        </div>
+    </div>
+
+    <div class="panel-title-bar">
+        <span class="panel-title-icon">🪙</span>
+        <span class="panel-title">ALTIN PIYASASI</span>
+    </div>
+
+    <div class="column-headers">
+        <div class="col-header">Altin Cinsi</div>
+        <div class="col-header">Alis (Buy)</div>
+        <div class="col-header">Satis (Sell)</div>
+    </div>
+
+    <div class="gold-list" id="gold-list"></div>
+
+    <div class="ticker-bar">
+        <div class="ticker-content" id="ticker"></div>
+    </div>
+
+    <div class="footer">Sarrafiye ve Has Altin Islemleri</div>
+
+    <script>
+        var API = window.location.origin + '/api';
+        var BRANCH = new URLSearchParams(window.location.search).get('branch') || 'merkez';
+
+        var goldBarSvg = '<svg viewBox="0 0 24 24"><path fill="#ffbd03" d="M2,21L4,15H20L22,21H2M20,13.5L18.5,9H5.5L4,13.5H20M17.1,4H6.9L5.9,7H18.1L17.1,4Z"/></svg>';
+        var goldCoinSvg = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffbd03"/><text x="12" y="16" text-anchor="middle" font-size="10" font-weight="bold" fill="#0a0e17">TL</text></svg>';
+
+        var goldItems = [
+            { id: 'ons', type: 'bar', label: 'ONS', name: 'Ons Altin ($)' },
+            { id: 'gram', type: 'bar', label: 'GRAM', name: 'Gram Altin' },
+            { id: 'ceyrek', type: 'coin', label: 'CEYREK', name: 'Ceyrek Altin' },
+            { id: 'yarim', type: 'coin', label: 'YARIM', name: 'Yarim Altin' },
+            { id: 'cumhuriyet', type: 'coin', label: 'ATA', name: 'Cumhuriyet Altini' },
+            { id: 'has', type: 'bar', label: 'HAS', name: '24 Ayar Has Altin' },
+            { id: 'bilezik', type: 'bar', label: '22 AYAR', name: '22 Ayar Bilezik' }
+        ];
+
+        var goldList = document.getElementById('gold-list');
+        goldItems.forEach(function(g) {
+            var iconSvg = g.type === 'bar' ? goldBarSvg : goldCoinSvg;
+            var row = document.createElement('div');
+            row.className = 'price-row';
+            row.innerHTML =
+                '<div class="asset-info">' +
+                    '<div class="gold-icon-wrapper">' + iconSvg + '</div>' +
+                    '<div class="asset-label"><span class="asset-code">' + g.label + '</span><span class="asset-name">' + g.name + '</span></div>' +
+                '</div>' +
+                '<div class="price price-buy" id="gb-' + g.id + '">--</div>' +
+                '<div class="price price-sell" id="gs-' + g.id + '">--</div>';
+            goldList.appendChild(row);
+        });
+
+        function updatePriceDisplay(prices) {
+            goldItems.forEach(function(g) {
+                var buyEl = document.getElementById('gb-' + g.id);
+                var sellEl = document.getElementById('gs-' + g.id);
+                var newBuy = prices['buy_' + g.id];
+                var newSell = prices['sell_' + g.id];
+                if (buyEl && newBuy) {
+                    if (buyEl.textContent !== newBuy && buyEl.textContent !== '--') {
+                        var cls = parseFloat(newBuy.replace(',','.')) >= parseFloat(buyEl.textContent.replace(',','.')) ? 'flash-up' : 'flash-down';
+                        buyEl.classList.add(cls);
+                        setTimeout(function() { buyEl.classList.remove(cls); }, 700);
+                    }
+                    buyEl.textContent = newBuy;
+                }
+                if (sellEl && newSell) {
+                    if (sellEl.textContent !== newSell && sellEl.textContent !== '--') {
+                        var cls2 = parseFloat(newSell.replace(',','.')) >= parseFloat(sellEl.textContent.replace(',','.')) ? 'flash-up' : 'flash-down';
+                        sellEl.classList.add(cls2);
+                        setTimeout(function() { sellEl.classList.remove(cls2); }, 700);
+                    }
+                    sellEl.textContent = newSell;
+                }
+            });
+            updateTicker(prices);
+        }
+
+        function updateTicker(prices) {
+            var tickerItems = [
+                { label: 'ONS/$', value: prices.buy_ons || '--' },
+                { label: 'GRAM', value: prices.buy_gram || '--' },
+                { label: 'CEYREK', value: prices.buy_ceyrek || '--' },
+                { label: 'YARIM', value: prices.buy_yarim || '--' },
+                { label: 'ATA', value: prices.buy_cumhuriyet || '--' },
+                { label: 'HAS', value: prices.buy_has || '--' },
+                { label: '22 AYAR', value: prices.buy_bilezik || '--' }
+            ];
+            var tickerHtml = '';
+            for (var r = 0; r < 3; r++) {
+                tickerItems.forEach(function(item) {
+                    tickerHtml += '<span class="ticker-item"><span class="ticker-label">' + item.label + '</span><span class="ticker-value ticker-up">&#9650; ' + item.value + '</span></span><span class="ticker-sep">|</span>';
+                });
+            }
+            document.getElementById('ticker').innerHTML = tickerHtml;
+        }
+
+        // Fetch initial data from API
+        function fetchPrices() {
+            fetch(API + '/prices?branch=' + BRANCH)
+                .then(function(r) { return r.json(); })
+                .then(function(data) { updatePriceDisplay(data.prices); })
+                .catch(function() { console.log('API baglanti hatasi, yeniden deneniyor...'); });
+        }
+        fetchPrices();
+        setInterval(fetchPrices, 10000);
+
+        // SSE real-time updates
+        function connectSSE() {
+            var evtSource = new EventSource(API + '/events');
+            evtSource.addEventListener('price-update', function(e) {
+                try {
+                    var data = JSON.parse(e.data);
+                    if (data.prices && (data.branch === BRANCH || !data.branch)) {
+                        updatePriceDisplay(data.prices);
+                    }
+                } catch(err) {}
+            });
+            evtSource.onerror = function() {
+                evtSource.close();
+                setTimeout(connectSSE, 5000);
+            };
+        }
+        connectSSE();
+
+        function updateClock() {
+            var now = new Date();
+            document.getElementById('clock').textContent =
+                String(now.getHours()).padStart(2,'0') + ':' +
+                String(now.getMinutes()).padStart(2,'0') + ':' +
+                String(now.getSeconds()).padStart(2,'0');
+            var days = ['Pazar','Pazartesi','Sali','Carsamba','Persembe','Cuma','Cumartesi'];
+            var months = ['Ocak','Subat','Mart','Nisan','Mayis','Haziran','Temmuz','Agustos','Eylul','Ekim','Kasim','Aralik'];
+            document.getElementById('date').textContent =
+                now.getDate() + ' ' + months[now.getMonth()] + ' ' + now.getFullYear() + ', ' + days[now.getDay()];
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+    </script>
+</body>
+</html>

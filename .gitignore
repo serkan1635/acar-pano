@@ -1,0 +1,10 @@
+node_modules/
+coverage/
+data/
+
+# Android build outputs
+android-display/.gradle/
+android-display/app/build/
+android-display/build/
+android-display/local.properties
+android-display/*.apk

@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acar Doviz - Canli Kur Tabelasi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0e17;
+            --bg-secondary: #111827;
+            --bg-card: rgba(17, 24, 39, 0.85);
+            --bg-row-hover: rgba(255, 189, 3, 0.05);
+            --gold: #ffbd03;
+            --gold-glow: rgba(255, 189, 3, 0.3);
+            --green: #00e676;
+            --green-glow: rgba(0, 230, 118, 0.2);
+            --red: #ff5252;
+            --red-glow: rgba(255, 82, 82, 0.2);
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: rgba(255, 255, 255, 0.06);
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at 20% 50%, rgba(255, 189, 3, 0.04) 0%, transparent 50%),
+                        radial-gradient(ellipse at 80% 20%, rgba(0, 230, 118, 0.03) 0%, transparent 50%),
+                        radial-gradient(ellipse at 50% 80%, rgba(255, 82, 82, 0.02) 0%, transparent 50%);
+            animation: bgShift 20s ease-in-out infinite alternate;
+            z-index: 0;
+        }
+
+        @keyframes bgShift {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(-5%, -5%) rotate(3deg); }
+        }
+
+        /* Header */
+        .header {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 40px;
+            background: linear-gradient(180deg, rgba(17, 24, 39, 0.95), rgba(10, 14, 23, 0.8));
+            border-bottom: 2px solid var(--gold);
+            box-shadow: 0 4px 30px rgba(255, 189, 3, 0.1);
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--gold), #e6a800);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 900;
+            color: var(--bg-primary);
+            box-shadow: 0 4px 20px var(--gold-glow);
+            letter-spacing: -1px;
+        }
+
+        .company-name {
+            font-size: 32px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #ffffff, #e2e8f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .company-sub {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--gold);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        .header-right {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+        }
+
+        .live-clock {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: 2px;
+        }
+
+        .live-date {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            letter-spacing: 1px;
+        }
+
+        .live-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(0, 230, 118, 0.1);
+            border: 1px solid rgba(0, 230, 118, 0.3);
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--green);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--green);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(0, 230, 118, 0.4); }
+            50% { opacity: 0.7; box-shadow: 0 0 0 6px rgba(0, 230, 118, 0); }
+        }
+
+        /* Main Content - Two Panels */
+        .main-content {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 20px 40px;
+            overflow: hidden;
+        }
+
+        .panel {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 28px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .panel-title {
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: var(--gold);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel-title-icon {
+            font-size: 22px;
+        }
+
+        .column-headers {
+            display: grid;
+            grid-template-columns: 2.2fr 1fr 1fr;
+            padding: 12px 28px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .col-header {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .col-header:not(:first-child) {
+            text-align: right;
+        }
+
+        .panel-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Rows */
+        .price-row {
+            display: grid;
+            grid-template-columns: 2.2fr 1fr 1fr;
+            padding: 0 28px;
+            align-items: center;
+            flex: 1;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.3s ease;
+        }
+
+        .price-row:last-child {
+            border-bottom: none;
+        }
+
+        .price-row:hover {
+            background: var(--bg-row-hover);
+        }
+
+        .asset-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .flag-container {
+            width: 42px;
+            height: 30px;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            flex-shrink: 0;
+        }
+
+        .flag-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .gold-icon {
+            width: 42px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .gold-icon svg {
+            width: 28px;
+            height: 28px;
+        }
+
+        .asset-label {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+        }
+
+        .asset-code {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: 1px;
+        }
+
+        .asset-name {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            letter-spacing: 0.5px;
+        }
+
+        .price {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 24px;
+            font-weight: 700;
+            text-align: right;
+            transition: all 0.4s ease;
+            position: relative;
+        }
+
+        .price-buy {
+            color: var(--green);
+        }
+
+        .price-sell {
+            color: var(--red);
+        }
+
+        .price.flash-up {
+            animation: flashGreen 0.6s ease;
+        }
+
+        .price.flash-down {
+            animation: flashRed 0.6s ease;
+        }
+
+        @keyframes flashGreen {
+            0% { text-shadow: 0 0 20px var(--green-glow); transform: scale(1.05); }
+            100% { text-shadow: none; transform: scale(1); }
+        }
+
+        @keyframes flashRed {
+            0% { text-shadow: 0 0 20px var(--red-glow); transform: scale(1.05); }
+            100% { text-shadow: none; transform: scale(1); }
+        }
+
+        /* Ticker Bar */
+        .ticker-bar {
+            position: relative;
+            z-index: 1;
+            background: linear-gradient(90deg, rgba(17, 24, 39, 0.95), rgba(10, 14, 23, 0.95));
+            border-top: 1px solid var(--gold);
+            padding: 12px 0;
+            overflow: hidden;
+        }
+
+        .ticker-content {
+            display: flex;
+            animation: tickerScroll 40s linear infinite;
+            white-space: nowrap;
+        }
+
+        .ticker-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-right: 50px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .ticker-item .ticker-label {
+            color: var(--text-secondary);
+        }
+
+        .ticker-item .ticker-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+        }
+
+        .ticker-item .ticker-up { color: var(--green); }
+        .ticker-item .ticker-down { color: var(--red); }
+
+        .ticker-sep {
+            color: var(--gold);
+            margin-right: 50px;
+            opacity: 0.3;
+        }
+
+        @keyframes tickerScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Branch info */
+        .branch-tag {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 4px 12px;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <div class="header">
+        <div class="logo-section">
+            <div class="logo-icon">A</div>
+            <div>
+                <div class="company-name">ACAR DOVIZ ALTIN A.S.</div>
+                <div class="company-sub">Change Office &bull; Sarrafiye</div>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="live-clock" id="clock">00:00:00</div>
+            <div class="live-date" id="date">--</div>
+            <div class="live-badge">
+                <div class="live-dot"></div>
+                CANLI
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Left Panel: Doviz -->
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <span class="panel-title-icon">💱</span>
+                    DOVIZ KURLARI
+                </div>
+                <div class="branch-tag">SUBE: MERKEZ</div>
+            </div>
+            <div class="column-headers">
+                <div class="col-header">Doviz Cinsi</div>
+                <div class="col-header">Alis (Buy)</div>
+                <div class="col-header">Satis (Sell)</div>
+            </div>
+            <div class="panel-body" id="currency-list"></div>
+        </div>
+
+        <!-- Right Panel: Altin -->
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <span class="panel-title-icon">🪙</span>
+                    ALTIN PIYASASI
+                </div>
+                <div class="branch-tag">SUBE: MERKEZ</div>
+            </div>
+            <div class="column-headers">
+                <div class="col-header">Altin Cinsi</div>
+                <div class="col-header">Alis (Buy)</div>
+                <div class="col-header">Satis (Sell)</div>
+            </div>
+            <div class="panel-body" id="gold-list"></div>
+        </div>
+    </div>
+
+    <!-- Ticker Bar -->
+    <div class="ticker-bar">
+        <div class="ticker-content" id="ticker"></div>
+    </div>
+
+    <script>
+        // Currency data
+        var currencies = [
+            { id: 'usd', code: 'us', symbol: 'USD', name: 'Amerikan Dolari' },
+            { id: 'eur', code: 'eu', symbol: 'EUR', name: 'Euro' },
+            { id: 'chf', code: 'ch', symbol: 'CHF', name: 'Isvicre Frangi' },
+            { id: 'gbp', code: 'gb', symbol: 'GBP', name: 'Ingiliz Sterlini' },
+            { id: 'cad', code: 'ca', symbol: 'CAD', name: 'Kanada Dolari' },
+            { id: 'aud', code: 'au', symbol: 'AUD', name: 'Avustralya Dolari' },
+            { id: 'jpy', code: 'jp', symbol: 'JPY', name: 'Japon Yeni' },
+            { id: 'sar', code: 'sa', symbol: 'SAR', name: 'S. Arabistan Riyali' },
+            { id: 'sek', code: 'se', symbol: 'SEK', name: 'Isvec Kronu' },
+            { id: 'dkk', code: 'dk', symbol: 'DKK', name: 'Danimarka Kronu' },
+            { id: 'nok', code: 'no', symbol: 'NOK', name: 'Norvec Kronu' }
+        ];
+
+        // Gold data
+        var goldItems = [
+            { id: 'ons', type: 'bar', name: 'Ons Altin ($)', label: 'ONS' },
+            { id: 'gram', type: 'bar', name: 'Gram Altin', label: 'GRAM' },
+            { id: 'ceyrek', type: 'coin', name: 'Ceyrek Altin', label: 'CEYREK' },
+            { id: 'yarim', type: 'coin', name: 'Yarim Altin', label: 'YARIM' },
+            { id: 'cumhuriyet', type: 'coin', name: 'Cumhuriyet Altini', label: 'ATA' },
+            { id: 'has', type: 'bar', name: '24 Ayar Has Altin', label: 'HAS' },
+            { id: 'bilezik', type: 'bar', name: '22 Ayar Bilezik', label: '22AY' }
+        ];
+
+        // Sample price data (will come from API later)
+        var priceData = {
+            buy_usd: '45.000', sell_usd: '46.990',
+            buy_eur: '51.300', sell_eur: '53.750',
+            buy_chf: '55.000', sell_chf: '58.000',
+            buy_gbp: '59.000', sell_gbp: '62.500',
+            buy_cad: '31.000', sell_cad: '34.500',
+            buy_aud: '30.000', sell_aud: '33.500',
+            buy_jpy: '0.200', sell_jpy: '0.350',
+            buy_sar: '11.000', sell_sar: '12.950',
+            buy_sek: '4.250', sell_sek: '4.850',
+            buy_dkk: '6.900', sell_dkk: '7.450',
+            buy_nok: '4.100', sell_nok: '4.650',
+            buy_ons: '2.345,50', sell_ons: '2.346,20',
+            buy_gram: '6.118', sell_gram: '6.250',
+            buy_ceyrek: '10.003', sell_ceyrek: '10.250',
+            buy_yarim: '20.006', sell_yarim: '20.500',
+            buy_cumhuriyet: '39.889', sell_cumhuriyet: '40.900',
+            buy_has: '6.125', sell_has: '6.155',
+            buy_bilezik: '5.650', sell_bilezik: '5.750'
+        };
+
+        var goldBarSvg = '<svg viewBox="0 0 24 24"><path fill="#ffbd03" d="M2,21L4,15H20L22,21H2M20,13.5L18.5,9H5.5L4,13.5H20M17.1,4H6.9L5.9,7H18.1L17.1,4Z"/></svg>';
+        var goldCoinSvg = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffbd03"/><text x="12" y="16" text-anchor="middle" font-size="10" font-weight="bold" fill="#0a0e17">TL</text></svg>';
+
+        // Build currency rows
+        var currencyList = document.getElementById('currency-list');
+        currencies.forEach(function(c) {
+            var row = document.createElement('div');
+            row.className = 'price-row';
+            row.innerHTML =
+                '<div class="asset-info">' +
+                    '<div class="flag-container"><img src="https://flagcdn.com/w80/' + c.code + '.png" alt="' + c.symbol + '"></div>' +
+                    '<div class="asset-label"><span class="asset-code">' + c.symbol + '</span><span class="asset-name">' + c.name + '</span></div>' +
+                '</div>' +
+                '<div class="price price-buy" id="cb-' + c.id + '">' + (priceData['buy_' + c.id] || '0.000') + '</div>' +
+                '<div class="price price-sell" id="cs-' + c.id + '">' + (priceData['sell_' + c.id] || '0.000') + '</div>';
+            currencyList.appendChild(row);
+        });
+
+        // Build gold rows
+        var goldList = document.getElementById('gold-list');
+        goldItems.forEach(function(g) {
+            var iconSvg = g.type === 'bar' ? goldBarSvg : goldCoinSvg;
+            var row = document.createElement('div');
+            row.className = 'price-row';
+            row.innerHTML =
+                '<div class="asset-info">' +
+                    '<div class="gold-icon">' + iconSvg + '</div>' +
+                    '<div class="asset-label"><span class="asset-code">' + g.label + '</span><span class="asset-name">' + g.name + '</span></div>' +
+                '</div>' +
+                '<div class="price price-buy" id="gb-' + g.id + '">' + (priceData['buy_' + g.id] || '0.000') + '</div>' +
+                '<div class="price price-sell" id="gs-' + g.id + '">' + (priceData['sell_' + g.id] || '0.000') + '</div>';
+            goldList.appendChild(row);
+        });
+
+        // Clock
+        function updateClock() {
+            var now = new Date();
+            var h = String(now.getHours()).padStart(2, '0');
+            var m = String(now.getMinutes()).padStart(2, '0');
+            var s = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('clock').textContent = h + ':' + m + ':' + s;
+
+            var days = ['Pazar', 'Pazartesi', 'Sali', 'Carsamba', 'Persembe', 'Cuma', 'Cumartesi'];
+            var months = ['Ocak', 'Subat', 'Mart', 'Nisan', 'Mayis', 'Haziran', 'Temmuz', 'Agustos', 'Eylul', 'Ekim', 'Kasim', 'Aralik'];
+            document.getElementById('date').textContent = now.getDate() + ' ' + months[now.getMonth()] + ' ' + now.getFullYear() + ', ' + days[now.getDay()];
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // Ticker
+        function buildTicker() {
+            var items = [
+                { label: 'USD/TRY', value: '45.000', dir: 'up' },
+                { label: 'EUR/TRY', value: '51.300', dir: 'up' },
+                { label: 'GBP/TRY', value: '59.000', dir: 'down' },
+                { label: 'CHF/TRY', value: '55.000', dir: 'up' },
+                { label: 'ALTIN/GR', value: '6.118', dir: 'up' },
+                { label: 'ONS/$', value: '2.345,50', dir: 'down' },
+                { label: 'CEYREK', value: '10.003', dir: 'up' },
+                { label: 'CUMHURiYET', value: '39.889', dir: 'up' }
+            ];
+
+            var html = '';
+            for (var r = 0; r < 2; r++) {
+                items.forEach(function(item) {
+                    var arrow = item.dir === 'up' ? '&#9650;' : '&#9660;';
+                    html += '<span class="ticker-item"><span class="ticker-label">' + item.label + '</span><span class="ticker-value ticker-' + item.dir + '">' + arrow + ' ' + item.value + '</span></span>';
+                    html += '<span class="ticker-sep">|</span>';
+                });
+            }
+            document.getElementById('ticker').innerHTML = html;
+        }
+        buildTicker();
+
+        // Simulate price flash animation
+        function simulateFlash() {
+            var allPrices = document.querySelectorAll('.price');
+            var randomIndex = Math.floor(Math.random() * allPrices.length);
+            var el = allPrices[randomIndex];
+            var flashClass = Math.random() > 0.5 ? 'flash-up' : 'flash-down';
+            el.classList.add(flashClass);
+            setTimeout(function() { el.classList.remove(flashClass); }, 600);
+        }
+        setInterval(simulateFlash, 2000);
+    </script>
+</body>
+</html>
