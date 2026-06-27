@@ -224,6 +224,7 @@
         <div class="display-links">
             <a class="display-link" href="/display/doviz-dikey.html" target="_blank">📺 Doviz Ekrani Ac</a>
             <a class="display-link" href="/display/altin-dikey.html" target="_blank">📺 Altin Ekrani Ac</a>
+            <a class="display-link" href="/mobile/" target="_blank">📱 Mobil Uygulama</a>
         </div>
 
         <div class="section-title"><span class="icon">💱</span> DOVIZ KURLARI</div>
@@ -380,7 +381,7 @@
         // SSE real-time connection
         function connectSSE() {
             var evtSource = new EventSource(API + '/events');
-            evtSource.onmessage = function(e) {
+            evtSource.addEventListener('price-update', function(e) {
                 try {
                     var data = JSON.parse(e.data);
                     if (data.prices) {
@@ -393,7 +394,7 @@
                         }
                     }
                 } catch(err) {}
-            };
+            });
         }
 
         // Branch change handler

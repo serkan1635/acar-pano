@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0a0e17">
+    <title>Acar Doviz - Admin</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0a0e17;
+            color: #ffffff;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0d1320, #141c2f);
+            padding: 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255, 189, 3, 0.2);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #ff5252, #ff1744);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+            color: #fff;
+        }
+
+        .logo-text h1 {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .logo-text span {
+            font-size: 10px;
+            color: #ff5252;
+            letter-spacing: 1px;
+        }
+
+        .save-btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #ffbd03, #ff8c00);
+            color: #0a0e17;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+        }
+
+        .save-btn:active {
+            transform: scale(0.95);
+        }
+
+        .save-btn:disabled {
+            opacity: 0.5;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 3px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 8px;
+            text-align: center;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #888;
+            border: none;
+            background: none;
+        }
+
+        .tab.active {
+            background: rgba(255, 82, 82, 0.2);
+            color: #ff5252;
+        }
+
+        .content {
+            padding: 12px;
+            padding-bottom: 80px;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #ffbd03;
+            letter-spacing: 1px;
+            margin: 16px 0 8px;
+        }
+
+        .price-edit-card {
+            background: linear-gradient(135deg, rgba(20, 28, 47, 0.9), rgba(13, 19, 32, 0.9));
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin-bottom: 8px;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .card-flag {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .card-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            background: rgba(255, 189, 3, 0.15);
+            border: 1px solid rgba(255, 189, 3, 0.3);
+        }
+
+        .card-name {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .card-sub {
+            font-size: 10px;
+            color: #888;
+        }
+
+        .price-inputs {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-group {
+            flex: 1;
+        }
+
+        .input-label {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .input-label.buy { color: #00e676; }
+        .input-label.sell { color: #ff5252; }
+
+        .price-input {
+            width: 100%;
+            padding: 10px;
+            background: #0d1320;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            text-align: center;
+            outline: none;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .price-input:focus {
+            border-color: #ffbd03;
+        }
+
+        .price-input.buy:focus { border-color: #00e676; }
+        .price-input.sell:focus { border-color: #ff5252; }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: #00e676;
+            color: #0a0e17;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 14px;
+            z-index: 1000;
+            transition: transform 0.3s;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast.error {
+            background: #ff5252;
+            color: #fff;
+        }
+
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, #0d1320, rgba(13, 19, 32, 0.95));
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 12px 16px;
+            padding-bottom: max(12px, env(safe-area-inset-bottom));
+            display: flex;
+            gap: 10px;
+        }
+
+        .bottom-bar a, .bottom-bar button {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            text-decoration: none;
+        }
+
+        .btn-view {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+        }
+
+        .btn-save-bottom {
+            background: linear-gradient(135deg, #ffbd03, #ff8c00);
+            color: #0a0e17;
+        }
+
+        .settings-section {
+            display: none;
+            padding: 16px;
+        }
+
+        .settings-section.active { display: block; }
+
+        .settings-group {
+            margin-bottom: 16px;
+        }
+
+        .settings-label {
+            font-size: 11px;
+            color: #888;
+            margin-bottom: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        .settings-input {
+            width: 100%;
+            padding: 12px;
+            background: #1a1f2e;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .settings-input:focus { border-color: #ffbd03; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-top">
+            <div class="logo">
+                <div class="logo-icon">A</div>
+                <div class="logo-text">
+                    <h1>ADMIN PANELI</h1>
+                    <span>FIYAT YONETIMI</span>
+                </div>
+            </div>
+            <button class="save-btn" id="save-btn" onclick="savePrices()">KAYDET</button>
+        </div>
+        <div class="tabs">
+            <button class="tab active" data-tab="doviz">DOVIZ</button>
+            <button class="tab" data-tab="altin">ALTIN</button>
+            <button class="tab" data-tab="ayarlar">AYARLAR</button>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <div class="content" id="content">
+        <div id="doviz-edit" class="edit-section"></div>
+        <div id="altin-edit" class="edit-section" style="display:none"></div>
+        <div id="ayarlar-edit" class="settings-section">
+            <div class="section-title">SUNUCU AYARLARI</div>
+            <div class="settings-group">
+                <div class="settings-label">SUNUCU ADRESI</div>
+                <input type="url" id="settings-server" class="settings-input" placeholder="http://192.168.1.100:8080">
+            </div>
+            <div class="settings-group">
+                <div class="settings-label">SUBE</div>
+                <input type="text" id="settings-branch" class="settings-input" placeholder="merkez">
+            </div>
+            <button class="save-btn" style="width:100%; margin-top:8px;" onclick="saveSettings()">AYARLARI KAYDET</button>
+            <div style="margin-top:20px;">
+                <div class="section-title">HIZLI ERISIM</div>
+                <a href="/mobile/" style="display:block; padding:12px; background:rgba(0,230,118,0.1); border:1px solid rgba(0,230,118,0.3); border-radius:10px; color:#00e676; text-decoration:none; text-align:center; font-weight:600; margin-bottom:8px;">Musteri Gorunumu</a>
+                <a href="/admin/" style="display:block; padding:12px; background:rgba(255,189,3,0.1); border:1px solid rgba(255,189,3,0.3); border-radius:10px; color:#ffbd03; text-decoration:none; text-align:center; font-weight:600;">Web Admin Paneli</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-bar">
+        <a href="/mobile/" class="btn-view">MUSTERI GORUNUMU</a>
+        <button class="btn-save-bottom" onclick="savePrices()">TUMU KAYDET</button>
+    </div>
+
+    <script>
+        const CURRENCIES = [
+            { id: 'usd', name: 'USD', sub: 'Amerikan Dolari', flag: 'us' },
+            { id: 'eur', name: 'EUR', sub: 'Euro', flag: 'eu' },
+            { id: 'chf', name: 'CHF', sub: 'Isvicre Frangi', flag: 'ch' },
+            { id: 'gbp', name: 'GBP', sub: 'Ingiliz Sterlini', flag: 'gb' },
+            { id: 'cad', name: 'CAD', sub: 'Kanada Dolari', flag: 'ca' },
+            { id: 'aud', name: 'AUD', sub: 'Avustralya Dolari', flag: 'au' },
+            { id: 'jpy', name: 'JPY', sub: 'Japon Yeni', flag: 'jp' },
+            { id: 'sar', name: 'SAR', sub: 'S. Arabistan Riyali', flag: 'sa' },
+            { id: 'sek', name: 'SEK', sub: 'Isvec Kronu', flag: 'se' },
+            { id: 'dkk', name: 'DKK', sub: 'Danimarka Kronu', flag: 'dk' },
+            { id: 'nok', name: 'NOK', sub: 'Norvec Kronu', flag: 'no' }
+        ];
+
+        const GOLDS = [
+            { id: 'ons', name: 'ONS', sub: 'Ons Altin ($)', icon: '🏦' },
+            { id: 'gram', name: 'GRAM', sub: 'Gram Altin', icon: '🏦' },
+            { id: 'ceyrek', name: 'CEYREK', sub: 'Ceyrek Altin', icon: '🪙' },
+            { id: 'yarim', name: 'YARIM', sub: 'Yarim Altin', icon: '🪙' },
+            { id: 'cumhuriyet', name: 'ATA', sub: 'Cumhuriyet Altini', icon: '🪙' },
+            { id: 'has', name: 'HAS', sub: '24 Ayar Has Altin', icon: '🏦' },
+            { id: 'bilezik', name: '22 AYAR', sub: '22 Ayar Bilezik', icon: '🏦' }
+        ];
+
+        function getServerUrl() {
+            return localStorage.getItem('acar_server_url') || window.location.origin;
+        }
+
+        function getBranch() {
+            return localStorage.getItem('acar_branch') || 'merkez';
+        }
+
+        function showToast(msg, isError) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.className = 'toast show' + (isError ? ' error' : '');
+            setTimeout(() => { toast.className = 'toast'; }, 2500);
+        }
+
+        function renderEditCards() {
+            renderSection('doviz', CURRENCIES, 'doviz-edit');
+            renderSection('altin', GOLDS, 'altin-edit');
+        }
+
+        function renderSection(type, items, containerId) {
+            const container = document.getElementById(containerId);
+            let html = '';
+
+            items.forEach(item => {
+                const iconHtml = type === 'doviz'
+                    ? `<img class="card-flag" src="https://flagcdn.com/w80/${item.flag}.png" alt="${item.name}" onerror="this.style.display='none'">`
+                    : `<div class="card-icon">${item.icon}</div>`;
+
+                html += `
+                    <div class="price-edit-card">
+                        <div class="card-header">
+                            ${iconHtml}
+                            <div>
+                                <div class="card-name">${item.name}</div>
+                                <div class="card-sub">${item.sub}</div>
+                            </div>
+                        </div>
+                        <div class="price-inputs">
+                            <div class="input-group">
+                                <div class="input-label buy">ALIS</div>
+                                <input type="text" class="price-input buy" id="input-buy_${item.id}" inputmode="decimal">
+                            </div>
+                            <div class="input-group">
+                                <div class="input-label sell">SATIS</div>
+                                <input type="text" class="price-input sell" id="input-sell_${item.id}" inputmode="decimal">
+                            </div>
+                        </div>
+                    </div>`;
+            });
+
+            container.innerHTML = html;
+        }
+
+        async function loadPrices() {
+            try {
+                const url = getServerUrl() + '/api/prices?branch=' + getBranch();
+                const res = await fetch(url);
+                const data = await res.json();
+                const prices = data.prices || data;
+
+                Object.keys(prices).forEach(key => {
+                    const input = document.getElementById('input-' + key);
+                    if (input) { input.value = prices[key]; }
+                });
+            } catch (err) {
+                showToast('Fiyatlar yuklenemedi!', true);
+            }
+        }
+
+        async function savePrices() {
+            const btn = document.getElementById('save-btn');
+            btn.disabled = true;
+            btn.textContent = 'KAYDEDILIYOR...';
+
+            const prices = {};
+            const allItems = [...CURRENCIES, ...GOLDS];
+            allItems.forEach(item => {
+                const buyInput = document.getElementById('input-buy_' + item.id);
+                const sellInput = document.getElementById('input-sell_' + item.id);
+                if (buyInput && buyInput.value) prices['buy_' + item.id] = buyInput.value;
+                if (sellInput && sellInput.value) prices['sell_' + item.id] = sellInput.value;
+            });
+
+            try {
+                const url = getServerUrl() + '/api/prices';
+                const res = await fetch(url, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ branch: getBranch(), prices: prices })
+                });
+
+                if (!res.ok) throw new Error('API hatasi');
+                showToast('Fiyatlar guncellendi!');
+            } catch (err) {
+                showToast('Kaydetme basarisiz!', true);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'KAYDET';
+            }
+        }
+
+        function saveSettings() {
+            const server = document.getElementById('settings-server').value.trim();
+            const branch = document.getElementById('settings-branch').value.trim();
+
+            if (server) localStorage.setItem('acar_server_url', server.replace(/\/$/, ''));
+            if (branch) localStorage.setItem('acar_branch', branch);
+
+            loadPrices();
+            showToast('Ayarlar kaydedildi!');
+        }
+
+        // Tab switching
+        document.querySelector('.tabs').addEventListener('click', (e) => {
+            const tab = e.target.closest('.tab');
+            if (!tab) return;
+            const tabName = tab.dataset.tab;
+
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+
+            document.getElementById('doviz-edit').style.display = tabName === 'doviz' ? 'block' : 'none';
+            document.getElementById('altin-edit').style.display = tabName === 'altin' ? 'block' : 'none';
+            const settingsEl = document.getElementById('ayarlar-edit');
+            settingsEl.classList.toggle('active', tabName === 'ayarlar');
+        });
+
+        // Init
+        document.getElementById('settings-server').value = getServerUrl();
+        document.getElementById('settings-branch').value = getBranch();
+        renderEditCards();
+        loadPrices();
+    </script>
+</body>
+</html>

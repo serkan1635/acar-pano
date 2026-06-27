@@ -428,14 +428,14 @@
         // SSE real-time updates
         function connectSSE() {
             var evtSource = new EventSource(API + '/events');
-            evtSource.onmessage = function(e) {
+            evtSource.addEventListener('price-update', function(e) {
                 try {
                     var data = JSON.parse(e.data);
                     if (data.prices && (data.branch === BRANCH || !data.branch)) {
                         updatePriceDisplay(data.prices);
                     }
                 } catch(err) {}
-            };
+            });
             evtSource.onerror = function() {
                 evtSource.close();
                 setTimeout(connectSSE, 5000);

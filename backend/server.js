@@ -67,7 +67,7 @@ var sseClients = [];
 function broadcastUpdate(branchId, prices) {
     var data = JSON.stringify({ branch: branchId, prices: prices, timestamp: new Date().toISOString() });
     sseClients.forEach(function(res) {
-        res.write('data: ' + data + '\n\n');
+        res.write('event: price-update\ndata: ' + data + '\n\n');
     });
 }
 
@@ -178,6 +178,7 @@ app.delete('/api/branches/:id', function(req, res) {
 // Serve static files
 app.use('/admin', express.static(path.join(__dirname, '..', 'admin')));
 app.use('/display', express.static(path.join(__dirname, '..', 'prototype')));
+app.use('/mobile', express.static(path.join(__dirname, '..', 'mobile')));
 
 // Root redirect
 app.get('/', function(req, res) {
@@ -189,4 +190,5 @@ app.listen(PORT, function() {
     console.log('Admin Panel: http://localhost:' + PORT + '/admin/');
     console.log('Doviz Ekrani: http://localhost:' + PORT + '/display/doviz-dikey.html');
     console.log('Altin Ekrani: http://localhost:' + PORT + '/display/altin-dikey.html');
+    console.log('Mobil Uygulama: http://localhost:' + PORT + '/mobile/');
 });

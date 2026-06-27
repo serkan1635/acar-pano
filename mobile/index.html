@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0a0e17">
+    <link rel="manifest" href="manifest.json">
+    <title>Acar Doviz</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0a0e17;
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0d1320, #141c2f);
+            padding: 16px 16px 12px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255, 189, 3, 0.2);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #ffbd03, #ff8c00);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+            color: #0a0e17;
+        }
+
+        .logo-text h1 {
+            font-size: 15px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 0.5px;
+        }
+
+        .logo-text span {
+            font-size: 10px;
+            color: #ffbd03;
+            letter-spacing: 1px;
+        }
+
+        .live-badge {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            color: #00e676;
+            font-weight: 600;
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background: #00e676;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; box-shadow: 0 0 4px #00e676; }
+            50% { opacity: 0.5; box-shadow: 0 0 8px #00e676; }
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 3px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 8px 12px;
+            text-align: center;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #888;
+            border: none;
+            background: none;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #ffbd03, #ff8c00);
+            color: #0a0e17;
+        }
+
+        .update-time {
+            text-align: center;
+            font-size: 11px;
+            color: #666;
+            padding: 8px 0 4px;
+        }
+
+        .price-list {
+            padding: 8px 12px;
+        }
+
+        .price-card {
+            background: linear-gradient(135deg, rgba(20, 28, 47, 0.9), rgba(13, 19, 32, 0.9));
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.3s;
+        }
+
+        .price-card.flash-up {
+            border-color: rgba(0, 230, 118, 0.5);
+            box-shadow: 0 0 15px rgba(0, 230, 118, 0.15);
+        }
+
+        .price-card.flash-down {
+            border-color: rgba(255, 82, 82, 0.5);
+            box-shadow: 0 0 15px rgba(255, 82, 82, 0.15);
+        }
+
+        .asset-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .asset-flag {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .asset-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            background: linear-gradient(135deg, rgba(255, 189, 3, 0.2), rgba(255, 140, 0, 0.1));
+            border: 2px solid rgba(255, 189, 3, 0.3);
+        }
+
+        .asset-name {
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .asset-sub {
+            font-size: 11px;
+            color: #888;
+            margin-top: 2px;
+        }
+
+        .price-values {
+            display: flex;
+            gap: 16px;
+            text-align: right;
+        }
+
+        .price-col {
+            min-width: 70px;
+        }
+
+        .price-label {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-bottom: 3px;
+        }
+
+        .price-label.buy { color: #00e676; }
+        .price-label.sell { color: #ff5252; }
+
+        .price-value {
+            font-size: 15px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .price-value.buy { color: #00e676; }
+        .price-value.sell { color: #ff5252; }
+
+        .branch-bar {
+            background: rgba(255, 189, 3, 0.1);
+            padding: 6px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+        }
+
+        .branch-name {
+            color: #ffbd03;
+            font-weight: 600;
+        }
+
+        .clock {
+            color: #888;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, #0d1320, rgba(13, 19, 32, 0.95));
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            display: flex;
+            padding: 8px 0;
+            padding-bottom: max(8px, env(safe-area-inset-bottom));
+            z-index: 100;
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 0;
+            cursor: pointer;
+            color: #666;
+            transition: color 0.3s;
+            border: none;
+            background: none;
+            font-family: inherit;
+        }
+
+        .nav-item.active {
+            color: #ffbd03;
+        }
+
+        .nav-icon {
+            font-size: 20px;
+        }
+
+        .nav-label {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .content-area {
+            padding-bottom: 70px;
+        }
+
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 200px;
+            color: #666;
+        }
+
+        .spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid rgba(255, 189, 3, 0.2);
+            border-top-color: #ffbd03;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 12px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error-msg {
+            text-align: center;
+            padding: 40px 20px;
+            color: #ff5252;
+        }
+
+        .error-msg button {
+            margin-top: 12px;
+            padding: 10px 24px;
+            background: #ffbd03;
+            color: #0a0e17;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .settings-page { display: none; padding: 16px; }
+        .settings-page.active { display: block; }
+        .settings-group { margin-bottom: 20px; }
+        .settings-label {
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 6px;
+            letter-spacing: 0.5px;
+        }
+        .settings-input {
+            width: 100%;
+            padding: 12px;
+            background: #1a1f2e;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+        }
+        .settings-input:focus {
+            border-color: #ffbd03;
+        }
+        .settings-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #ffbd03, #ff8c00);
+            color: #0a0e17;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-top">
+            <div class="logo">
+                <div class="logo-icon">A</div>
+                <div class="logo-text">
+                    <h1>ACAR DOVIZ ALTIN</h1>
+                    <span>SARRAFIYE</span>
+                </div>
+            </div>
+            <div class="live-badge">
+                <div class="live-dot"></div>
+                <span id="status-text">CANLI</span>
+            </div>
+        </div>
+        <div class="tabs" id="main-tabs">
+            <button class="tab active" data-tab="doviz">💱 Doviz</button>
+            <button class="tab" data-tab="altin">🪙 Altin</button>
+        </div>
+    </div>
+
+    <div class="branch-bar">
+        <span class="branch-name" id="branch-label">MERKEZ SUBE</span>
+        <span class="clock" id="clock"></span>
+    </div>
+
+    <div class="content-area">
+        <div class="update-time" id="update-time">Yukleniyor...</div>
+
+        <div id="doviz-section" class="price-list"></div>
+        <div id="altin-section" class="price-list" style="display:none"></div>
+
+        <div id="settings-section" class="settings-page">
+            <h2 style="color:#ffbd03; margin-bottom:20px;">Ayarlar</h2>
+            <div class="settings-group">
+                <div class="settings-label">SUNUCU ADRESI</div>
+                <input type="url" id="settings-server" class="settings-input" placeholder="http://192.168.1.100:8080">
+            </div>
+            <div class="settings-group">
+                <div class="settings-label">SUBE</div>
+                <input type="text" id="settings-branch" class="settings-input" placeholder="merkez">
+            </div>
+            <button class="settings-btn" id="settings-save">KAYDET</button>
+            <a href="/mobile/admin.html" class="settings-btn" style="display:block; text-align:center; text-decoration:none; margin-top:16px; background:linear-gradient(135deg, #ff5252, #ff1744); color:#fff;">ADMIN PANELI</a>
+            <p style="color:#666; font-size:12px; text-align:center; margin-top:16px;">
+                Sunucu adresini degistirdikten sonra uygulama otomatik yeniden baglanir.
+            </p>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <button class="nav-item active" data-nav="doviz">
+            <span class="nav-icon">💱</span>
+            <span class="nav-label">DOVIZ</span>
+        </button>
+        <button class="nav-item" data-nav="altin">
+            <span class="nav-icon">🪙</span>
+            <span class="nav-label">ALTIN</span>
+        </button>
+        <button class="nav-item" data-nav="settings">
+            <span class="nav-icon">⚙️</span>
+            <span class="nav-label">AYARLAR</span>
+        </button>
+    </div>
+
+    <script>
+        const CURRENCIES = [
+            { id: 'usd', name: 'USD', sub: 'Amerikan Dolari', flag: 'us' },
+            { id: 'eur', name: 'EUR', sub: 'Euro', flag: 'eu' },
+            { id: 'chf', name: 'CHF', sub: 'Isvicre Frangi', flag: 'ch' },
+            { id: 'gbp', name: 'GBP', sub: 'Ingiliz Sterlini', flag: 'gb' },
+            { id: 'cad', name: 'CAD', sub: 'Kanada Dolari', flag: 'ca' },
+            { id: 'aud', name: 'AUD', sub: 'Avustralya Dolari', flag: 'au' },
+            { id: 'jpy', name: 'JPY', sub: 'Japon Yeni', flag: 'jp' },
+            { id: 'sar', name: 'SAR', sub: 'S. Arabistan Riyali', flag: 'sa' },
+            { id: 'sek', name: 'SEK', sub: 'Isvec Kronu', flag: 'se' },
+            { id: 'dkk', name: 'DKK', sub: 'Danimarka Kronu', flag: 'dk' },
+            { id: 'nok', name: 'NOK', sub: 'Norvec Kronu', flag: 'no' }
+        ];
+
+        const GOLDS = [
+            { id: 'ons', name: 'ONS', sub: 'Ons Altin ($)', icon: '🏦' },
+            { id: 'gram', name: 'GRAM', sub: 'Gram Altin', icon: '🏦' },
+            { id: 'ceyrek', name: 'CEYREK', sub: 'Ceyrek Altin', icon: '🪙' },
+            { id: 'yarim', name: 'YARIM', sub: 'Yarim Altin', icon: '🪙' },
+            { id: 'cumhuriyet', name: 'ATA', sub: 'Cumhuriyet Altini', icon: '🪙' },
+            { id: 'has', name: 'HAS', sub: '24 Ayar Has Altin', icon: '🏦' },
+            { id: 'bilezik', name: '22 AYAR', sub: '22 Ayar Bilezik', icon: '🏦' }
+        ];
+
+        let currentPrices = {};
+        let previousPrices = {};
+        let eventSource = null;
+        let currentTab = 'doviz';
+
+        function getServerUrl() {
+            return localStorage.getItem('acar_server_url') || window.location.origin;
+        }
+
+        function getBranch() {
+            return localStorage.getItem('acar_branch') || 'merkez';
+        }
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').textContent =
+                now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        function renderPrices(type) {
+            const items = type === 'doviz' ? CURRENCIES : GOLDS;
+            const container = document.getElementById(type === 'doviz' ? 'doviz-section' : 'altin-section');
+            
+            let html = '';
+            let hasFlash = false;
+            items.forEach(item => {
+                const buyKey = 'buy_' + item.id;
+                const sellKey = 'sell_' + item.id;
+                const buyVal = currentPrices[buyKey] || '--';
+                const sellVal = currentPrices[sellKey] || '--';
+                const prevBuy = previousPrices[buyKey];
+
+                let flashClass = '';
+                if (prevBuy && buyVal !== '--' && prevBuy !== buyVal) {
+                    const cur = parseFloat(String(buyVal).replace(/\./g, '').replace(',', '.'));
+                    const prev = parseFloat(String(prevBuy).replace(/\./g, '').replace(',', '.'));
+                    flashClass = cur > prev ? 'flash-up' : cur < prev ? 'flash-down' : '';
+                    if (flashClass) hasFlash = true;
+                }
+
+                const iconHtml = type === 'doviz'
+                    ? `<img class="asset-flag" src="https://flagcdn.com/w80/${item.flag}.png" alt="${item.name}" onerror="this.style.display='none'">`
+                    : `<div class="asset-icon">${item.icon}</div>`;
+
+                html += `
+                    <div class="price-card ${flashClass}" id="card-${item.id}">
+                        <div class="asset-info">
+                            ${iconHtml}
+                            <div>
+                                <div class="asset-name">${item.name}</div>
+                                <div class="asset-sub">${item.sub}</div>
+                            </div>
+                        </div>
+                        <div class="price-values">
+                            <div class="price-col">
+                                <div class="price-label buy">ALIS</div>
+                                <div class="price-value buy">${buyVal}</div>
+                            </div>
+                            <div class="price-col">
+                                <div class="price-label sell">SATIS</div>
+                                <div class="price-value sell">${sellVal}</div>
+                            </div>
+                        </div>
+                    </div>`;
+            });
+
+            container.innerHTML = html;
+
+            if (hasFlash) {
+                setTimeout(() => {
+                    document.querySelectorAll('.flash-up, .flash-down').forEach(el => {
+                        el.classList.remove('flash-up', 'flash-down');
+                    });
+                }, 1500);
+            }
+        }
+
+        function updatePrices(data) {
+            previousPrices = { ...currentPrices };
+            currentPrices = data;
+
+            const now = new Date();
+            document.getElementById('update-time').textContent =
+                'Son guncelleme: ' + now.toLocaleTimeString('tr-TR');
+
+            renderPrices('doviz');
+            renderPrices('altin');
+        }
+
+        async function fetchPrices() {
+            try {
+                const url = getServerUrl() + '/api/prices?branch=' + getBranch();
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('API hatasi: ' + res.status);
+                const data = await res.json();
+                if (data.error) throw new Error('API: ' + data.error);
+                updatePrices(data.prices || data);
+                setStatus('canli');
+            } catch (err) {
+                console.warn('fetchPrices error:', err.message);
+                if (Object.keys(currentPrices).length === 0) {
+                    document.getElementById('update-time').textContent = 'Sunucuya baglanamadi';
+                }
+                setStatus('hata');
+            }
+        }
+
+        function setStatus(state) {
+            const el = document.getElementById('status-text');
+            const dot = document.querySelector('.live-dot');
+            if (state === 'canli') {
+                el.textContent = 'CANLI'; dot.style.background = '#00e676';
+            } else if (state === 'baglaniliyor') {
+                el.textContent = 'BAGLANILIYOR'; dot.style.background = '#ffbd03';
+            } else {
+                el.textContent = 'BAGLANTI YOK'; dot.style.background = '#ff5252';
+            }
+        }
+
+        function connectSSE() {
+            if (eventSource) {
+                eventSource.close();
+            }
+
+            try {
+                const url = getServerUrl() + '/api/events';
+                eventSource = new EventSource(url);
+
+                eventSource.addEventListener('price-update', (e) => {
+                    try {
+                        const data = JSON.parse(e.data);
+                        if (data.branch === getBranch()) {
+                            updatePrices(data.prices);
+                        }
+                    } catch (err) {}
+                });
+
+                eventSource.onopen = () => setStatus('canli');
+                eventSource.onerror = () => setStatus('baglaniliyor');
+            } catch (err) {}
+        }
+
+        // Tab switching
+        document.getElementById('main-tabs').addEventListener('click', (e) => {
+            const tab = e.target.closest('.tab');
+            if (!tab) return;
+            const tabName = tab.dataset.tab;
+            switchTab(tabName);
+        });
+
+        document.querySelector('.bottom-nav').addEventListener('click', (e) => {
+            const nav = e.target.closest('.nav-item');
+            if (!nav) return;
+            const navName = nav.dataset.nav;
+
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            nav.classList.add('active');
+
+            if (navName === 'settings') {
+                document.getElementById('doviz-section').style.display = 'none';
+                document.getElementById('altin-section').style.display = 'none';
+                document.getElementById('settings-section').classList.add('active');
+                document.getElementById('update-time').style.display = 'none';
+            } else {
+                document.getElementById('settings-section').classList.remove('active');
+                document.getElementById('update-time').style.display = 'block';
+                switchTab(navName);
+            }
+        });
+
+        function switchTab(tabName) {
+            currentTab = tabName;
+
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelector(`.tab[data-tab="${tabName}"]`).classList.add('active');
+
+            document.querySelectorAll('.nav-item').forEach(n => {
+                n.classList.toggle('active', n.dataset.nav === tabName);
+            });
+
+            document.getElementById('settings-section').classList.remove('active');
+            document.getElementById('update-time').style.display = 'block';
+
+            if (tabName === 'doviz') {
+                document.getElementById('doviz-section').style.display = 'block';
+                document.getElementById('altin-section').style.display = 'none';
+            } else {
+                document.getElementById('doviz-section').style.display = 'none';
+                document.getElementById('altin-section').style.display = 'block';
+            }
+        }
+
+        // Settings
+        document.getElementById('settings-save').addEventListener('click', () => {
+            const server = document.getElementById('settings-server').value.trim();
+            const branch = document.getElementById('settings-branch').value.trim();
+
+            if (server) {
+                localStorage.setItem('acar_server_url', server.replace(/\/$/, ''));
+            }
+            if (branch) {
+                localStorage.setItem('acar_branch', branch);
+                document.getElementById('branch-label').textContent = branch.toUpperCase() + ' SUBE';
+            }
+
+            // Reconnect
+            fetchPrices();
+            connectSSE();
+
+            // Switch back to doviz tab
+            switchTab('doviz');
+            document.querySelectorAll('.nav-item').forEach(n => {
+                n.classList.toggle('active', n.dataset.nav === 'doviz');
+            });
+
+            alert('Ayarlar kaydedildi!');
+        });
+
+        // Load settings into inputs
+        document.getElementById('settings-server').value = getServerUrl();
+        document.getElementById('settings-branch').value = getBranch();
+        document.getElementById('branch-label').textContent = getBranch().toUpperCase() + ' SUBE';
+
+        // Init
+        fetchPrices();
+        connectSSE();
+        setInterval(fetchPrices, 10000);
+
+        // Service worker registration
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(() => {});
+        }
+    </script>
+</body>
+</html>
