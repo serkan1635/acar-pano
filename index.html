@@ -2,6 +2,7 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src https://flagcdn.com; connect-src 'self';">
     <title>Acar Döviz Canlı Tabela</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -51,7 +52,7 @@
         if (listContainer) {
             var htmlDoldur = '';
             for (var i = 0; i < kurlar.length; i++) {
-                htmlDoldur += '<div class="price-row"><div class="asset-name"><img class="country-flag-img" src="https://flagcdn.com' + kurlar[i].code + '.png"><span>' + kurlar[i].name + '</span></div><div class="asset-price buy-color" id="b-' + kurlar[i].id + '">0.000</div><div class="asset-price sell-color" id="s-' + kurlar[i].id + '">0.000</div></div>';
+                htmlDoldur += '<div class="price-row"><div class="asset-name"><img class="country-flag-img" src="https://flagcdn.com/w80/' + kurlar[i].code + '.png"><span>' + kurlar[i].name + '</span></div><div class="asset-price buy-color" id="b-' + kurlar[i].id + '">0.000</div><div class="asset-price sell-color" id="s-' + kurlar[i].id + '">0.000</div></div>';
             }
             listContainer.innerHTML = htmlDoldur;
         }
@@ -61,7 +62,8 @@
             xhr.open("GET", "kurlar.json?t=" + new Date().getTime(), true);
             xhr.onreadystatechange = function () {
                 if (xhr.readyState === 4 && xhr.status === 200) {
-                    var data = JSON.parse(xhr.responseText);
+                    var data;
+                    try { data = JSON.parse(xhr.responseText); } catch (e) { return; }
                     if (data) {
                         for (var j = 0; j < kurlar.length; j++) {
                             if(data['buy_' + kurlar[j].id]) document.getElementById('b-' + kurlar[j].id).innerText = data['buy_' + kurlar[j].id];

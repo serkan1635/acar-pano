@@ -2,6 +2,7 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self';">
     <title>Acar Döviz & Altın Canlı Pano</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -71,7 +72,8 @@
             xhr.open("GET", "kurlar.json?t=" + new Date().getTime(), true);
             xhr.onreadystatechange = function () {
                 if (xhr.readyState === 4 && xhr.status === 200) {
-                    var data = JSON.parse(xhr.responseText);
+                    var data;
+                    try { data = JSON.parse(xhr.responseText); } catch (e) { return; }
                     if (data) {
                         for (var j = 0; j < sarrafiyeListesi.length; j++) {
                             var goldItem = sarrafiyeListesi[j];
