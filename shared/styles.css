@@ -1,0 +1,15 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #07080b; color: #ffffff; width: 100vw; height: 100vh; overflow: hidden; display: flex; flex-direction: column; padding: 45px; justify-content: space-between; }
+.header-panel { background: linear-gradient(180deg, #1a1f26, #0f1217); border-radius: 20px; padding: 25px; display: flex; align-items: center; justify-content: center; gap: 35px; border: 3px solid #ffbd03; box-shadow: 0 15px 40px rgba(0,0,0,0.6); }
+.flag-main { font-size: 75px; } .company-info { text-align: center; } .company-name { font-size: 56px; font-weight: 900; color: #ffffff; letter-spacing: 3px; line-height: 1.1; } .company-sub { font-size: 28px; font-weight: 700; color: #ffbd03; letter-spacing: 6px; margin-top: 6px; text-transform: uppercase; }
+.board-section { background-color: #11141a; border-radius: 25px; padding: 35px; flex-grow: 1; margin: 30px 0; box-shadow: 0 25px 55px rgba(0,0,0,0.8); border: 2px solid #232933; display: flex; flex-direction: column; }
+.table-header { display: grid; grid-template-columns: 2.3fr 1.35fr 1.35fr; border-bottom: 4px solid #ffbd03; padding-bottom: 18px; margin-bottom: 10px; }
+.th-text { font-size: 26px; font-weight: 900; text-align: right; color: #718096; letter-spacing: 1px; } .th-text:first-child { text-align: left; color: #ffbd03; }
+.item-list { display: flex; flex-direction: column; height: 100%; justify-content: space-between; }
+.price-row { display: grid; grid-template-columns: 2.3fr 1.35fr 1.35fr; border-bottom: 2px solid #1c222b; padding: 16px 0; align-items: center; } .price-row:last-child { border-bottom: none; }
+.asset-name { font-size: 28px; font-weight: 800; color: #f1f5f9; display: flex; align-items: center; gap: 25px; }
+.country-flag-img { width: 65px; height: 45px; object-fit: cover; border-radius: 6px; box-shadow: 0 3px 10px rgba(0,0,0,0.4); border: 1px solid #333; }
+.gold-icon-svg { width: 55px; height: 55px; }
+.asset-price { font-family: 'monospace', monospace; font-size: 52px; font-weight: 900; text-align: right; }
+.buy-color { color: #00ff66; text-shadow: 0 0 15px rgba(0, 255, 102, 0.25); } .sell-color { color: #ff4545; text-shadow: 0 0 15px rgba(255, 69, 69, 0.25); }
+.footer { text-align: center; font-size: 26px; color: #4a5568; font-weight: 800; letter-spacing: 5px; text-transform: uppercase; }
