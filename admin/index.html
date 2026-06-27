@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acar Doviz - Yonetim Paneli</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f1117;
+            --bg-card: #1a1d27;
+            --bg-input: #242836;
+            --bg-hover: #2a2e3e;
+            --gold: #ffbd03;
+            --gold-dim: rgba(255, 189, 3, 0.15);
+            --green: #00e676;
+            --green-dim: rgba(0, 230, 118, 0.12);
+            --red: #ff5252;
+            --red-dim: rgba(255, 82, 82, 0.12);
+            --blue: #448aff;
+            --blue-dim: rgba(68, 138, 255, 0.12);
+            --text: #f1f5f9;
+            --text-dim: #94a3b8;
+            --border: rgba(255, 255, 255, 0.08);
+            --radius: 12px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* Top Nav */
+        .topnav {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 16px 32px;
+            background: var(--bg-card);
+            border-bottom: 2px solid var(--gold);
+            position: sticky; top: 0; z-index: 100;
+        }
+        .topnav-left { display: flex; align-items: center; gap: 14px; }
+        .topnav-logo {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, var(--gold), #e6a800);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px; font-weight: 900; color: var(--bg);
+        }
+        .topnav-title { font-size: 20px; font-weight: 800; letter-spacing: 1px; }
+        .topnav-sub { font-size: 12px; color: var(--gold); font-weight: 600; letter-spacing: 2px; }
+        .topnav-right { display: flex; align-items: center; gap: 16px; }
+        .status-badge {
+            display: flex; align-items: center; gap: 6px;
+            font-size: 12px; font-weight: 600; color: var(--green);
+            background: var(--green-dim); border-radius: 20px; padding: 6px 14px;
+        }
+        .status-dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; animation: pulse 1.5s infinite; }
+        @keyframes pulse {
+            0%,100% { opacity:1; } 50% { opacity:0.4; }
+        }
+
+        /* Branch selector */
+        .branch-bar {
+            display: flex; align-items: center; gap: 12px;
+            padding: 16px 32px;
+            background: rgba(255,255,255,0.02);
+            border-bottom: 1px solid var(--border);
+        }
+        .branch-bar label { font-size: 13px; font-weight: 600; color: var(--text-dim); letter-spacing: 1px; }
+        .branch-select {
+            background: var(--bg-input); color: var(--text); border: 1px solid var(--border);
+            border-radius: 8px; padding: 8px 16px; font-size: 14px; font-weight: 600;
+            font-family: inherit; cursor: pointer; outline: none;
+        }
+        .branch-select:focus { border-color: var(--gold); }
+
+        /* Main grid */
+        .main { padding: 24px 32px; }
+
+        .section-title {
+            font-size: 16px; font-weight: 800; letter-spacing: 2px;
+            color: var(--gold); margin-bottom: 16px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .section-title .icon { font-size: 20px; }
+
+        .price-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .price-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px 20px;
+            transition: border-color 0.2s;
+        }
+        .price-card:hover { border-color: rgba(255, 189, 3, 0.3); }
+        .price-card-header {
+            display: flex; align-items: center; gap: 12px; margin-bottom: 14px;
+        }
+        .price-card-flag {
+            width: 36px; height: 26px; border-radius: 4px; object-fit: cover;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .price-card-icon {
+            width: 36px; height: 26px; display: flex; align-items: center; justify-content: center;
+        }
+        .price-card-icon svg { width: 24px; height: 24px; }
+        .price-card-name { font-size: 14px; font-weight: 700; }
+        .price-card-code { font-size: 11px; color: var(--text-dim); font-weight: 600; }
+
+        .price-inputs { display: flex; gap: 10px; }
+        .input-group { flex: 1; }
+        .input-label {
+            font-size: 10px; font-weight: 700; letter-spacing: 1px;
+            margin-bottom: 4px; text-transform: uppercase;
+        }
+        .input-label.buy { color: var(--green); }
+        .input-label.sell { color: var(--red); }
+
+        .price-input {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 16px; font-weight: 700;
+            color: var(--text);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .price-input:focus { border-color: var(--gold); }
+        .price-input.buy-input:focus { border-color: var(--green); }
+        .price-input.sell-input:focus { border-color: var(--red); }
+
+        /* Action bar */
+        .action-bar {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 16px 32px;
+            background: var(--bg-card);
+            border-top: 1px solid var(--border);
+            z-index: 100;
+        }
+        .action-info { font-size: 13px; color: var(--text-dim); }
+        .action-buttons { display: flex; gap: 12px; }
+
+        .btn {
+            padding: 10px 24px; border: none; border-radius: 8px;
+            font-family: inherit; font-size: 14px; font-weight: 700;
+            cursor: pointer; letter-spacing: 0.5px;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn-primary {
+            background: var(--gold); color: var(--bg);
+        }
+        .btn-primary:hover { opacity: 0.9; }
+        .btn-secondary {
+            background: var(--bg-input); color: var(--text); border: 1px solid var(--border);
+        }
+        .btn-secondary:hover { background: var(--bg-hover); }
+
+        /* Toast */
+        .toast {
+            position: fixed; top: 80px; right: 32px;
+            background: var(--green); color: var(--bg);
+            padding: 12px 24px; border-radius: 10px;
+            font-weight: 700; font-size: 14px;
+            transform: translateX(120%);
+            transition: transform 0.3s ease;
+            z-index: 200;
+        }
+        .toast.show { transform: translateX(0); }
+        .toast.error { background: var(--red); }
+
+        /* Bottom padding for action bar */
+        .main { padding-bottom: 90px; }
+
+        /* Display links */
+        .display-links {
+            display: flex; gap: 12px; margin-bottom: 32px;
+        }
+        .display-link {
+            display: flex; align-items: center; gap: 8px;
+            background: var(--blue-dim); border: 1px solid rgba(68,138,255,0.3);
+            border-radius: 8px; padding: 10px 18px;
+            color: var(--blue); font-size: 13px; font-weight: 600;
+            text-decoration: none; transition: background 0.2s;
+        }
+        .display-link:hover { background: rgba(68,138,255,0.2); }
+    </style>
+</head>
+<body>
+    <div class="topnav">
+        <div class="topnav-left">
+            <div class="topnav-logo">A</div>
+            <div>
+                <div class="topnav-title">ACAR DOVIZ ALTIN A.S.</div>
+                <div class="topnav-sub">YONETIM PANELI</div>
+            </div>
+        </div>
+        <div class="topnav-right">
+            <div class="status-badge"><div class="status-dot"></div>BAGLI</div>
+        </div>
+    </div>
+
+    <div class="branch-bar">
+        <label>SUBE:</label>
+        <select class="branch-select" id="branch-select">
+            <option value="merkez">Merkez Sube</option>
+        </select>
+    </div>
+
+    <div class="main">
+        <div class="display-links">
+            <a class="display-link" href="/display/doviz-dikey.html" target="_blank">📺 Doviz Ekrani Ac</a>
+            <a class="display-link" href="/display/altin-dikey.html" target="_blank">📺 Altin Ekrani Ac</a>
+        </div>
+
+        <div class="section-title"><span class="icon">💱</span> DOVIZ KURLARI</div>
+        <div class="price-grid" id="currency-grid"></div>
+
+        <div class="section-title"><span class="icon">🪙</span> ALTIN PIYASASI</div>
+        <div class="price-grid" id="gold-grid"></div>
+    </div>
+
+    <div class="action-bar">
+        <div class="action-info" id="last-update">Son guncelleme: --</div>
+        <div class="action-buttons">
+            <button class="btn btn-secondary" onclick="loadPrices()">Yenile</button>
+            <button class="btn btn-primary" onclick="saveAll()">Tumu Kaydet</button>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        var API = window.location.origin + '/api';
+
+        var currencies = [
+            { id: 'usd', code: 'us', symbol: 'USD', name: 'Amerikan Dolari' },
+            { id: 'eur', code: 'eu', symbol: 'EUR', name: 'Euro' },
+            { id: 'chf', code: 'ch', symbol: 'CHF', name: 'Isvicre Frangi' },
+            { id: 'gbp', code: 'gb', symbol: 'GBP', name: 'Ingiliz Sterlini' },
+            { id: 'cad', code: 'ca', symbol: 'CAD', name: 'Kanada Dolari' },
+            { id: 'aud', code: 'au', symbol: 'AUD', name: 'Avustralya Dolari' },
+            { id: 'jpy', code: 'jp', symbol: 'JPY', name: 'Japon Yeni' },
+            { id: 'sar', code: 'sa', symbol: 'SAR', name: 'S. Arabistan Riyali' },
+            { id: 'sek', code: 'se', symbol: 'SEK', name: 'Isvec Kronu' },
+            { id: 'dkk', code: 'dk', symbol: 'DKK', name: 'Danimarka Kronu' },
+            { id: 'nok', code: 'no', symbol: 'NOK', name: 'Norvec Kronu' }
+        ];
+
+        var goldItems = [
+            { id: 'ons', type: 'bar', label: 'ONS', name: 'Ons Altin ($)' },
+            { id: 'gram', type: 'bar', label: 'GRAM', name: 'Gram Altin' },
+            { id: 'ceyrek', type: 'coin', label: 'CEYREK', name: 'Ceyrek Altin' },
+            { id: 'yarim', type: 'coin', label: 'YARIM', name: 'Yarim Altin' },
+            { id: 'cumhuriyet', type: 'coin', label: 'ATA', name: 'Cumhuriyet Altini' },
+            { id: 'has', type: 'bar', label: 'HAS', name: '24 Ayar Has Altin' },
+            { id: 'bilezik', type: 'bar', label: '22 AYAR', name: '22 Ayar Bilezik' }
+        ];
+
+        var goldBarSvg = '<svg viewBox="0 0 24 24"><path fill="#ffbd03" d="M2,21L4,15H20L22,21H2M20,13.5L18.5,9H5.5L4,13.5H20M17.1,4H6.9L5.9,7H18.1L17.1,4Z"/></svg>';
+        var goldCoinSvg = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffbd03"/><text x="12" y="16" text-anchor="middle" font-size="10" font-weight="bold" fill="#0a0e17">TL</text></svg>';
+
+        // Build currency cards
+        var currGrid = document.getElementById('currency-grid');
+        currencies.forEach(function(c) {
+            var card = document.createElement('div');
+            card.className = 'price-card';
+            card.innerHTML =
+                '<div class="price-card-header">' +
+                    '<img class="price-card-flag" src="https://flagcdn.com/w80/' + c.code + '.png">' +
+                    '<div><div class="price-card-name">' + c.symbol + '</div><div class="price-card-code">' + c.name + '</div></div>' +
+                '</div>' +
+                '<div class="price-inputs">' +
+                    '<div class="input-group"><div class="input-label buy">Alis</div><input class="price-input buy-input" id="input-buy_' + c.id + '" type="text" placeholder="0.000"></div>' +
+                    '<div class="input-group"><div class="input-label sell">Satis</div><input class="price-input sell-input" id="input-sell_' + c.id + '" type="text" placeholder="0.000"></div>' +
+                '</div>';
+            currGrid.appendChild(card);
+        });
+
+        // Build gold cards
+        var goldGrid = document.getElementById('gold-grid');
+        goldItems.forEach(function(g) {
+            var iconHtml = g.type === 'bar' ? goldBarSvg : goldCoinSvg;
+            var card = document.createElement('div');
+            card.className = 'price-card';
+            card.innerHTML =
+                '<div class="price-card-header">' +
+                    '<div class="price-card-icon">' + iconHtml + '</div>' +
+                    '<div><div class="price-card-name">' + g.label + '</div><div class="price-card-code">' + g.name + '</div></div>' +
+                '</div>' +
+                '<div class="price-inputs">' +
+                    '<div class="input-group"><div class="input-label buy">Alis</div><input class="price-input buy-input" id="input-buy_' + g.id + '" type="text" placeholder="0.000"></div>' +
+                    '<div class="input-group"><div class="input-label sell">Satis</div><input class="price-input sell-input" id="input-sell_' + g.id + '" type="text" placeholder="0.000"></div>' +
+                '</div>';
+            goldGrid.appendChild(card);
+        });
+
+        // Load branches
+        function loadBranches() {
+            fetch(API + '/branches')
+                .then(function(r) { return r.json(); })
+                .then(function(branches) {
+                    var sel = document.getElementById('branch-select');
+                    sel.innerHTML = '';
+                    branches.forEach(function(b) {
+                        var opt = document.createElement('option');
+                        opt.value = b.id;
+                        opt.textContent = b.name;
+                        sel.appendChild(opt);
+                    });
+                });
+        }
+
+        // Load prices
+        function loadPrices() {
+            var branch = document.getElementById('branch-select').value;
+            fetch(API + '/prices?branch=' + branch)
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    var prices = data.prices;
+                    Object.keys(prices).forEach(function(key) {
+                        var input = document.getElementById('input-' + key);
+                        if (input) { input.value = prices[key]; }
+                    });
+                    if (data.timestamp) {
+                        var d = new Date(data.timestamp);
+                        document.getElementById('last-update').textContent =
+                            'Son guncelleme: ' + d.toLocaleTimeString('tr-TR');
+                    }
+                })
+                .catch(function() { showToast('Baglanti hatasi!', true); });
+        }
+
+        // Save all prices
+        function saveAll() {
+            var branch = document.getElementById('branch-select').value;
+            var prices = {};
+            var allInputs = document.querySelectorAll('.price-input');
+            allInputs.forEach(function(input) {
+                var key = input.id.replace('input-', '');
+                prices[key] = input.value;
+            });
+            fetch(API + '/prices', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ branch: branch, prices: prices })
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (data.success) {
+                    showToast('Fiyatlar guncellendi!');
+                } else {
+                    showToast('Hata: ' + (data.error || 'Bilinmeyen'), true);
+                }
+            })
+            .catch(function() { showToast('Baglanti hatasi!', true); });
+        }
+
+        // Toast notification
+        function showToast(msg, isError) {
+            var toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.className = 'toast show' + (isError ? ' error' : '');
+            setTimeout(function() { toast.className = 'toast'; }, 3000);
+        }
+
+        // SSE real-time connection
+        function connectSSE() {
+            var evtSource = new EventSource(API + '/events');
+            evtSource.onmessage = function(e) {
+                try {
+                    var data = JSON.parse(e.data);
+                    if (data.prices) {
+                        var branch = document.getElementById('branch-select').value;
+                        if (data.branch === branch) {
+                            Object.keys(data.prices).forEach(function(key) {
+                                var input = document.getElementById('input-' + key);
+                                if (input) { input.value = data.prices[key]; }
+                            });
+                        }
+                    }
+                } catch(err) {}
+            };
+        }
+
+        // Branch change handler
+        document.getElementById('branch-select').addEventListener('change', loadPrices);
+
+        // Init
+        loadBranches();
+        loadPrices();
+        connectSSE();
+    </script>
+</body>
+</html>
