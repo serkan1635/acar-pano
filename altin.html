@@ -69,19 +69,35 @@
         function altinVerileriniYukle() {
             var xhr = new XMLHttpRequest();
             xhr.open("GET", "kurlar.json?t=" + new Date().getTime(), true);
+            xhr.timeout = 10000;
             xhr.onreadystatechange = function () {
-                if (xhr.readyState === 4 && xhr.status === 200) {
-                    var data = JSON.parse(xhr.responseText);
-                    if (data) {
-                        for (var j = 0; j < sarrafiyeListesi.length; j++) {
-                            var goldItem = sarrafiyeListesi[j];
-                            var bElement = document.getElementById('gold-b-' + goldItem.id);
-                            var sElement = document.getElementById('gold-s-' + goldItem.id);
-                            if(bElement && data['buy_' + goldItem.id]) bElement.innerText = data['buy_' + goldItem.id];
-                            if(sElement && data['sell_' + goldItem.id]) sElement.innerText = data['sell_' + goldItem.id];
-                        }
+                if (xhr.readyState !== 4) return;
+                if (xhr.status !== 200) {
+                    console.error('Altın verisi alınamadı, HTTP durum: ' + xhr.status);
+                    return;
+                }
+                var data;
+                try {
+                    data = JSON.parse(xhr.responseText);
+                } catch (e) {
+                    console.error('Altın verisi ayrıştırılamadı: ' + e.message);
+                    return;
+                }
+                if (data) {
+                    for (var j = 0; j < sarrafiyeListesi.length; j++) {
+                        var goldItem = sarrafiyeListesi[j];
+                        var bElement = document.getElementById('gold-b-' + goldItem.id);
+                        var sElement = document.getElementById('gold-s-' + goldItem.id);
+                        if(bElement && data['buy_' + goldItem.id]) bElement.innerText = data['buy_' + goldItem.id];
+                        if(sElement && data['sell_' + goldItem.id]) sElement.innerText = data['sell_' + goldItem.id];
                     }
                 }
+            };
+            xhr.onerror = function () {
+                console.error('Altın verisi ağ hatası: sunucuya bağlanılamadı.');
+            };
+            xhr.ontimeout = function () {
+                console.error('Altın verisi zaman aşımı: istek 10 saniyede tamamlanamadı.');
             };
             xhr.send();
         }

@@ -51,7 +51,7 @@
         if (listContainer) {
             var htmlDoldur = '';
             for (var i = 0; i < kurlar.length; i++) {
-                htmlDoldur += '<div class="price-row"><div class="asset-name"><img class="country-flag-img" src="https://flagcdn.com' + kurlar[i].code + '.png"><span>' + kurlar[i].name + '</span></div><div class="asset-price buy-color" id="b-' + kurlar[i].id + '">0.000</div><div class="asset-price sell-color" id="s-' + kurlar[i].id + '">0.000</div></div>';
+                htmlDoldur += '<div class="price-row"><div class="asset-name"><img class="country-flag-img" src="https://flagcdn.com/w80/' + kurlar[i].code + '.png" alt="' + kurlar[i].name + '" onerror="this.style.visibility=\'hidden\'"><span>' + kurlar[i].name + '</span></div><div class="asset-price buy-color" id="b-' + kurlar[i].id + '">0.000</div><div class="asset-price sell-color" id="s-' + kurlar[i].id + '">0.000</div></div>';
             }
             listContainer.innerHTML = htmlDoldur;
         }
@@ -59,16 +59,34 @@
         function canlıVeriCek() {
             var xhr = new XMLHttpRequest();
             xhr.open("GET", "kurlar.json?t=" + new Date().getTime(), true);
+            xhr.timeout = 10000;
             xhr.onreadystatechange = function () {
-                if (xhr.readyState === 4 && xhr.status === 200) {
-                    var data = JSON.parse(xhr.responseText);
-                    if (data) {
-                        for (var j = 0; j < kurlar.length; j++) {
-                            if(data['buy_' + kurlar[j].id]) document.getElementById('b-' + kurlar[j].id).innerText = data['buy_' + kurlar[j].id];
-                            if(data['sell_' + kurlar[j].id]) document.getElementById('s-' + kurlar[j].id).innerText = data['sell_' + kurlar[j].id];
-                        }
+                if (xhr.readyState !== 4) return;
+                if (xhr.status !== 200) {
+                    console.error('Kur verisi alınamadı, HTTP durum: ' + xhr.status);
+                    return;
+                }
+                var data;
+                try {
+                    data = JSON.parse(xhr.responseText);
+                } catch (e) {
+                    console.error('Kur verisi ayrıştırılamadı: ' + e.message);
+                    return;
+                }
+                if (data) {
+                    for (var j = 0; j < kurlar.length; j++) {
+                        var bEl = document.getElementById('b-' + kurlar[j].id);
+                        var sEl = document.getElementById('s-' + kurlar[j].id);
+                        if (bEl && data['buy_' + kurlar[j].id]) bEl.innerText = data['buy_' + kurlar[j].id];
+                        if (sEl && data['sell_' + kurlar[j].id]) sEl.innerText = data['sell_' + kurlar[j].id];
                     }
                 }
+            };
+            xhr.onerror = function () {
+                console.error('Kur verisi ağ hatası: sunucuya bağlanılamadı.');
+            };
+            xhr.ontimeout = function () {
+                console.error('Kur verisi zaman aşımı: istek 10 saniyede tamamlanamadı.');
             };
             xhr.send();
         }
