@@ -24,7 +24,37 @@ cp -r "$ROOT"/tv/common/. "$OUT/tv/"
 cp -r "$ROOT"/mobile/. "$OUT/mobile/"
 
 # config.php yoktur; kurulumda config.sample.php kopyalanir
-echo "Kurulumda: cp api/config.sample.php api/config.php ve sifre hash'ini girin." > "$OUT/OKU-BENI.txt"
+cat > "$OUT/OKU-BENI.txt" <<'TXT'
+ACAR DIGITAL SIGNAGE - SUNUCU KURULUMU
+======================================
+
+1) Bu klasordeki TUM dosyalari sunucudaki public_html klasorune yukleyin
+   (FileZilla ile veya zip'i yukleyip cPanel > File Manager > Extract).
+
+2) Yonetim sifresi hash'i uretin (cPanel > Terminal veya yerelde):
+      php -r "echo password_hash('SIZIN_SIFRENIZ', PASSWORD_DEFAULT), PHP_EOL;"
+
+3) api/config.sample.php dosyasini api/config.php olarak kopyalayin ve doldurun:
+      'admin_password_hash' => '2. adimdaki cikti',
+      'api_key'             => 'uzun-rastgele-anahtar',
+
+4) data/ ve media/ klasorleri yazilabilir olmali (755, gerekirse 775).
+
+5) Kontrol:
+      https://SUNUCU/api/health                      -> {"ok":true,...}
+      https://SUNUCU/admin/                          -> yonetim paneli
+      https://SUNUCU/display/doviz-dikey.html        -> doviz ekrani
+      https://SUNUCU/display/altin-dikey.html        -> altin ekrani
+      https://SUNUCU/tv/                             -> TV player testi
+
+   /api/health 404 verirse mod_rewrite kapalidir; sistem otomatik olarak
+   /api/index.php/health yolunu kullanir, ek islem gerekmez.
+
+6) TV / Android uygulamasini acin, ayar ekranindan sunucu adresini girin.
+   Cihaz kendini kaydeder ve /admin/ekranlar.html sayfasinda gorunur.
+
+Detayli kilavuz: docs/KURULUM.md (repo icinde)
+TXT
 
 rm -f "$ZIP"
 ( cd "$OUT/.." && zip -qr "$(basename "$ZIP")" "$(basename "$OUT")" )
