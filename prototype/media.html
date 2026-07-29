@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acar Signage - Medya</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
+        img, video { width: 100%; height: 100%; object-fit: contain; display: block; }
+        .error {
+            width: 100%; height: 100%;
+            display: flex; align-items: center; justify-content: center;
+            color: #8b96a8; font-family: Arial, sans-serif; font-size: 3vh;
+        }
+    </style>
+</head>
+<body>
+    <div id="stage"></div>
+    <script>
+        function param(name) {
+            var match = new RegExp('[?&]' + name + '=([^&#]*)').exec(window.location.search);
+            return match ? decodeURIComponent(match[1].replace(/\+/g, ' ')) : '';
+        }
+
+        var type = param('type');
+        var src = param('src');
+        var stage = document.getElementById('stage');
+
+        if (!src) {
+            stage.innerHTML = '<div class="error">Medya adresi bulunamadi</div>';
+        } else if (type === 'video') {
+            var video = document.createElement('video');
+            video.src = src;
+            video.autoplay = true;
+            video.loop = true;
+            video.muted = true;
+            video.setAttribute('playsinline', 'playsinline');
+            video.onerror = function () {
+                stage.innerHTML = '<div class="error">Video yuklenemedi</div>';
+            };
+            stage.appendChild(video);
+            var play = video.play();
+            if (play && play.catch) { play.catch(function () {}); }
+        } else {
+            var img = document.createElement('img');
+            img.src = src;
+            img.onerror = function () {
+                stage.innerHTML = '<div class="error">Gorsel yuklenemedi</div>';
+            };
+            stage.appendChild(img);
+        }
+    </script>
+</body>
+</html>

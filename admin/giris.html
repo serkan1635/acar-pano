@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acar Signage - Giris</title>
+    <link rel="stylesheet" href="css/panel.css">
+</head>
+<body>
+    <div class="login-wrap">
+        <div class="card login-card">
+            <div class="topnav-left" style="margin-bottom:20px">
+                <div class="topnav-logo">A</div>
+                <div>
+                    <div class="topnav-title">ACAR SIGNAGE</div>
+                    <div class="topnav-sub">YONETIM GIRISI</div>
+                </div>
+            </div>
+
+            <label for="password">SIFRE</label>
+            <input id="password" type="password" autocomplete="current-password" placeholder="••••••••">
+
+            <button class="btn primary" id="btn-login" style="width:100%; margin-top:14px">GIRIS YAP</button>
+
+            <p class="hint" id="hint"></p>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="js/admin-api.js"></script>
+    <script>
+        function toast(message, isError) {
+            var el = document.getElementById('toast');
+            el.textContent = message;
+            el.className = 'toast show' + (isError ? ' error' : '');
+            setTimeout(function () { el.className = 'toast'; }, 3000);
+        }
+
+        function nextUrl() {
+            var match = /[?&]next=([^&]*)/.exec(window.location.search);
+            return match ? decodeURIComponent(match[1]) : 'index.html';
+        }
+
+        AdminApi.session().then(function (data) {
+            if (data.authenticated) {
+                window.location.href = nextUrl();
+                return;
+            }
+            if (!data.passwordSet) {
+                document.getElementById('hint').textContent =
+                    'Sunucuda sifre tanimli degil. api/config.php dosyasinda admin_password_hash degerini doldurun: ' +
+                    'php -r "echo password_hash(\'SIFRE\', PASSWORD_DEFAULT);"';
+            }
+        }).catch(function () {});
+
+        document.getElementById('btn-login').onclick = function () {
+            var password = document.getElementById('password').value;
+            if (!password) { return toast('Sifre girin', true); }
+            AdminApi.login(password)
+                .then(function () { window.location.href = nextUrl(); })
+                .catch(function (err) { toast(err.message, true); });
+        };
+
+        document.getElementById('password').addEventListener('keydown', function (event) {
+            if (event.key === 'Enter') { document.getElementById('btn-login').click(); }
+        });
+    </script>
+</body>
+</html>

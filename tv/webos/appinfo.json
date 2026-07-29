@@ -1,0 +1,17 @@
+{
+  "id": "com.acardoviz.signage",
+  "version": "1.0.0",
+  "vendor": "Acar Doviz Altin A.S.",
+  "type": "web",
+  "main": "index.html",
+  "title": "Acar Signage",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "bgColor": "#07080b",
+  "iconColor": "#ffbd03",
+  "disableBackHistoryAPI": true,
+  "requiredPermissions": [
+    "time.query",
+    "settings.read"
+  ]
+}

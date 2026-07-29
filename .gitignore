@@ -8,3 +8,10 @@ android-display/app/build/
 android-display/build/
 android-display/local.properties
 android-display/*.apk
+
+# Build cikislari
+dist/
+server/api/config.php
+server/data/*.json
+server/media/*
+!server/media/.gitkeep

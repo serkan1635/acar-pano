@@ -336,8 +336,8 @@
 
     <div class="footer">Sarrafiye ve Has Altin Islemleri</div>
 
+    <script src="api-base.js"></script>
     <script>
-        var API = window.location.origin + '/api';
         var BRANCH = new URLSearchParams(window.location.search).get('branch') || 'merkez';
 
         var goldBarSvg = '<svg viewBox="0 0 24 24"><path fill="#ffbd03" d="M2,21L4,15H20L22,21H2M20,13.5L18.5,9H5.5L4,13.5H20M17.1,4H6.9L5.9,7H18.1L17.1,4Z"/></svg>';
@@ -415,17 +415,19 @@
 
         // Fetch initial data from API
         function fetchPrices() {
-            fetch(API + '/prices?branch=' + BRANCH)
-                .then(function(r) { return r.json(); })
-                .then(function(data) { updatePriceDisplay(data.prices); })
-                .catch(function() { console.log('API baglanti hatasi, yeniden deneniyor...'); });
+            AcarApi.get('/prices?branch=' + encodeURIComponent(BRANCH), function(data) {
+                if (data && data.prices) { updatePriceDisplay(data.prices); }
+            }, function(err) {
+                console.log('API baglanti hatasi (' + err.message + '), yeniden deneniyor...');
+            });
         }
         fetchPrices();
-        setInterval(fetchPrices, 10000);
+        setInterval(fetchPrices, 5000);
 
         // SSE real-time updates
         function connectSSE() {
-            var evtSource = new EventSource(API + '/events');
+            if (typeof EventSource === 'undefined') { return; }
+            var evtSource = new EventSource(AcarApi.url('/events?branch=' + encodeURIComponent(BRANCH)));
             evtSource.addEventListener('price-update', function(e) {
                 try {
                     var data = JSON.parse(e.data);

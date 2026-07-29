@@ -30,7 +30,7 @@ public class MainActivity extends Activity {
     private static final String KEY_BRANCH = "branch";
     private static final String KEY_KIOSK_MODE = "kiosk_mode";
 
-    private static final String DEFAULT_URL = "http://192.168.1.100:8080";
+    private static final String DEFAULT_URL = "https://akran.aertieakran.net";
     private static final String DEFAULT_TYPE = "doviz";
     private static final String DEFAULT_BRANCH = "merkez";
 
@@ -79,6 +79,7 @@ public class MainActivity extends Activity {
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
+        settings.setDatabaseEnabled(true);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setLoadWithOverviewMode(true);
@@ -112,8 +113,10 @@ public class MainActivity extends Activity {
         String displayType = prefs.getString(KEY_DISPLAY_TYPE, DEFAULT_TYPE);
         String branch = prefs.getString(KEY_BRANCH, DEFAULT_BRANCH);
 
-        String page = displayType.equals("altin") ? "altin-dikey.html" : "doviz-dikey.html";
-        String url = serverUrl + "/display/" + page + "?branch=" + branch;
+        // TV player sayfasi oynatma listesi, heartbeat ve yeniden baglanmayi yonetir.
+        String url = serverUrl + "/tv/index.html?server=" + Uri.encode(serverUrl)
+            + "&screen=" + Uri.encode(displayType)
+            + "&branch=" + Uri.encode(branch);
 
         webView.loadUrl(url);
     }
