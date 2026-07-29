@@ -1,6 +1,10 @@
+// Maven Central hiz siniri (429) veren aglarda Google'in aynasi ilk siraya alinir.
+def mavenCentralMirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+
 buildscript {
     repositories {
         google()
+        maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
         mavenCentral()
     }
     dependencies {
@@ -11,6 +15,7 @@ buildscript {
 allprojects {
     repositories {
         google()
+        maven { url mavenCentralMirror }
         mavenCentral()
     }
 }
