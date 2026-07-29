@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acar Signage - Ekranlar</title>
+    <link rel="stylesheet" href="css/panel.css">
+</head>
+<body>
+    <div class="topnav">
+        <div class="topnav-left">
+            <div class="topnav-logo">A</div>
+            <div>
+                <div class="topnav-title">ACAR SIGNAGE</div>
+                <div class="topnav-sub">EKRAN YONETIMI</div>
+            </div>
+        </div>
+        <div class="topnav-right">
+            <a class="navlink" href="index.html">💱 Fiyatlar</a>
+            <a class="navlink active" href="ekranlar.html">🖥️ Ekranlar</a>
+            <a class="navlink" href="yayinlar.html">🎬 Yayinlar</a>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="section-title">🖥️ KAYITLI EKRANLAR</div>
+        <div class="card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Ad</th>
+                        <th>Platform</th>
+                        <th>Ekran</th>
+                        <th>Sube</th>
+                        <th>Oynatma Listesi</th>
+                        <th>Durum</th>
+                        <th>Son Gorulme</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="device-rows"></tbody>
+            </table>
+            <div class="empty" id="empty-note">Ekran bulunamadi. TV/Android uygulamasini acip sunucu adresini girin.</div>
+        </div>
+
+        <div class="section-title">🏢 SUBELER</div>
+        <div class="card">
+            <div class="row">
+                <div><label for="branch-id">SUBE KODU</label><input id="branch-id" placeholder="merkez"></div>
+                <div><label for="branch-name">SUBE ADI</label><input id="branch-name" placeholder="Merkez Sube"></div>
+                <div class="shrink"><button class="btn primary" id="btn-branch">SUBE EKLE</button></div>
+            </div>
+            <div class="item-list" id="branch-list"></div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="js/admin-api.js"></script>
+    <script>
+        var playlists = [];
+        var branches = [];
+
+        function toast(message, isError) {
+            var el = document.getElementById('toast');
+            el.textContent = message;
+            el.className = 'toast show' + (isError ? ' error' : '');
+            setTimeout(function () { el.className = 'toast'; }, 3000);
+        }
+
+        function onError(err) {
+            if (AdminApi.guard(err)) { return; }
+            toast(err.message, true);
+        }
+
+        function options(values, selected) {
+            return values.map(function (value) {
+                var isSelected = value.id === selected ? ' selected' : '';
+                return '<option value="' + value.id + '"' + isSelected + '>' + value.name + '</option>';
+            }).join('');
+        }
+
+        function renderDevices(devices) {
+            var body = document.getElementById('device-rows');
+            document.getElementById('empty-note').style.display = devices.length ? 'none' : 'block';
+            body.innerHTML = devices.map(function (device) {
+                var lastSeen = device.lastSeen ? new Date(device.lastSeen).toLocaleString('tr-TR') : '--';
+                return '<tr data-id="' + device.id + '">' +
+                    '<td><input class="f-name" value="' + (device.name || device.id) + '"></td>' +
+                    '<td>' + (device.platform || '--') + '<br><span style="color:#94a3b8;font-size:11px">' + device.id + '</span></td>' +
+                    '<td><select class="f-screen">' +
+                        '<option value="doviz"' + (device.screen === 'doviz' ? ' selected' : '') + '>Doviz</option>' +
+                        '<option value="altin"' + (device.screen === 'altin' ? ' selected' : '') + '>Altin</option>' +
+                        '<option value="rotate"' + (device.screen === 'rotate' ? ' selected' : '') + '>Sirayla</option>' +
+                    '</select></td>' +
+                    '<td><select class="f-branch">' + options(branches, device.branch) + '</select></td>' +
+                    '<td><select class="f-playlist"><option value="">(yok)</option>' + options(playlists, device.playlistId) + '</select></td>' +
+                    '<td><span class="pill ' + (device.online ? 'online' : 'offline') + '">' + (device.online ? 'CANLI' : 'KAPALI') + '</span></td>' +
+                    '<td style="color:#94a3b8">' + lastSeen + '</td>' +
+                    '<td><button class="btn small primary act-save">KAYDET</button> ' +
+                        '<button class="btn small danger act-delete">SIL</button></td>' +
+                    '</tr>';
+            }).join('');
+
+            Array.prototype.forEach.call(body.querySelectorAll('tr'), function (row) {
+                row.querySelector('.act-save').onclick = function () {
+                    AdminApi.put('/devices/' + encodeURIComponent(row.getAttribute('data-id')), {
+                        name: row.querySelector('.f-name').value,
+                        screen: row.querySelector('.f-screen').value,
+                        branch: row.querySelector('.f-branch').value,
+                        playlistId: row.querySelector('.f-playlist').value
+                    }).then(function () { toast('Ekran guncellendi'); load(); }).catch(onError);
+                };
+                row.querySelector('.act-delete').onclick = function () {
+                    if (!confirm('Bu ekran kaydi silinsin mi?')) { return; }
+                    AdminApi.del('/devices/' + encodeURIComponent(row.getAttribute('data-id')))
+                        .then(function () { toast('Silindi'); load(); }).catch(onError);
+                };
+            });
+        }
+
+        function renderBranches() {
+            document.getElementById('branch-list').innerHTML = branches.map(function (branch) {
+                return '<div class="item"><span class="type">' + branch.id + '</span>' +
+                    '<span class="url">' + branch.name + '</span>' +
+                    '<button class="btn small danger" data-branch="' + branch.id + '">SIL</button></div>';
+            }).join('');
+            Array.prototype.forEach.call(document.querySelectorAll('[data-branch]'), function (button) {
+                button.onclick = function () {
+                    if (!confirm('Sube silinsin mi?')) { return; }
+                    AdminApi.del('/branches/' + encodeURIComponent(button.getAttribute('data-branch')))
+                        .then(function () { toast('Sube silindi'); load(); }).catch(onError);
+                };
+            });
+        }
+
+        function load() {
+            Promise.all([AdminApi.get('/branches'), AdminApi.get('/playlists'), AdminApi.get('/devices')])
+                .then(function (results) {
+                    branches = results[0];
+                    playlists = results[1];
+                    renderBranches();
+                    renderDevices(results[2]);
+                })
+                .catch(onError);
+        }
+
+        document.getElementById('btn-branch').onclick = function () {
+            var id = document.getElementById('branch-id').value.trim().toLowerCase();
+            var name = document.getElementById('branch-name').value.trim();
+            if (!id || !name) { return toast('Kod ve ad gerekli', true); }
+            AdminApi.post('/branches', { id: id, name: name })
+                .then(function () {
+                    document.getElementById('branch-id').value = '';
+                    document.getElementById('branch-name').value = '';
+                    toast('Sube eklendi');
+                    load();
+                }).catch(onError);
+        };
+
+        load();
+        setInterval(load, 30000);
+    </script>
+</body>
+</html>

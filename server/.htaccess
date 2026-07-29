@@ -1,0 +1,29 @@
+DirectoryIndex index.php index.html
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # /api/... isteklerini tek giris noktasina yonlendir
+    RewriteRule ^api/?$ api/index.php [L,QSA]
+    RewriteCond %{REQUEST_URI} !^/api/index\.php
+    RewriteRule ^api/(.*)$ api/index.php/$1 [L,QSA]
+</IfModule>
+
+<IfModule mod_headers.c>
+    # Fiyat ekranlari her zaman guncel veri gormeli
+    <FilesMatch "\.(json)$">
+        Header set Cache-Control "no-store, no-cache, must-revalidate"
+    </FilesMatch>
+</IfModule>
+
+<IfModule mod_mime.c>
+    AddType application/json .json
+    AddType video/mp4 .mp4
+    AddType video/webm .webm
+</IfModule>
+
+# Buyuk medya yuklemeleri icin (hosting izin veriyorsa)
+<IfModule mod_php.c>
+    php_value upload_max_filesize 200M
+    php_value post_max_size 200M
+</IfModule>

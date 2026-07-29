@@ -39,7 +39,7 @@ public class SettingsActivity extends Activity {
 
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
             android.R.layout.simple_spinner_dropdown_item,
-            new String[]{"Doviz Kurlari", "Altin Piyasasi"});
+            new String[]{"Doviz Kurlari", "Altin Piyasasi", "Sirayla (Doviz + Altin)"});
         displayTypeSpinner.setAdapter(adapter);
 
         loadSettings();
@@ -62,12 +62,12 @@ public class SettingsActivity extends Activity {
     }
 
     private void loadSettings() {
-        serverUrlInput.setText(prefs.getString(KEY_SERVER_URL, "http://192.168.1.100:8080"));
+        serverUrlInput.setText(prefs.getString(KEY_SERVER_URL, "https://akran.aertieakran.net"));
         branchInput.setText(prefs.getString(KEY_BRANCH, "merkez"));
         kioskModeCheck.setChecked(prefs.getBoolean(KEY_KIOSK_MODE, true));
 
         String type = prefs.getString(KEY_DISPLAY_TYPE, "doviz");
-        displayTypeSpinner.setSelection(type.equals("altin") ? 1 : 0);
+        displayTypeSpinner.setSelection(type.equals("altin") ? 1 : (type.equals("rotate") ? 2 : 0));
     }
 
     private void saveSettings() {
@@ -80,7 +80,8 @@ public class SettingsActivity extends Activity {
             url = url.substring(0, url.length() - 1);
         }
 
-        String type = displayTypeSpinner.getSelectedItemPosition() == 1 ? "altin" : "doviz";
+        int position = displayTypeSpinner.getSelectedItemPosition();
+        String type = position == 1 ? "altin" : (position == 2 ? "rotate" : "doviz");
         String branch = branchInput.getText().toString().trim();
         if (branch.isEmpty()) {
             branch = "merkez";

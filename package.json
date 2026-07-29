@@ -3,12 +3,17 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "test": "jest --coverage"
+    "test": "jest --coverage",
+    "start": "node backend/server.js",
+    "build:web": "scripts/build-web.sh",
+    "build:tizen": "scripts/build-tizen.sh",
+    "build:webos": "scripts/build-webos.sh",
+    "build:android": "scripts/build-android.sh"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": "",
+  "description": "Acar Doviz Altin dijital tabela sistemi (sunucu + TV/Android oynaticilar)",
   "devDependencies": {
     "jest": "^30.4.2",
     "jest-environment-jsdom": "^30.4.1"

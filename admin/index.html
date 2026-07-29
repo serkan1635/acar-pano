@@ -209,7 +209,9 @@
             </div>
         </div>
         <div class="topnav-right">
-            <div class="status-badge"><div class="status-dot"></div>BAGLI</div>
+            <a class="display-link" href="ekranlar.html">🖥️ Ekranlar</a>
+            <a class="display-link" href="yayinlar.html">🎬 Yayinlar</a>
+            <div class="status-badge" id="conn-badge"><div class="status-dot"></div>BAGLI</div>
         </div>
     </div>
 
@@ -222,9 +224,10 @@
 
     <div class="main">
         <div class="display-links">
-            <a class="display-link" href="/display/doviz-dikey.html" target="_blank">📺 Doviz Ekrani Ac</a>
-            <a class="display-link" href="/display/altin-dikey.html" target="_blank">📺 Altin Ekrani Ac</a>
-            <a class="display-link" href="/mobile/" target="_blank">📱 Mobil Uygulama</a>
+            <a class="display-link" href="../display/doviz-dikey.html" target="_blank">📺 Doviz Ekrani Ac</a>
+            <a class="display-link" href="../display/altin-dikey.html" target="_blank">📺 Altin Ekrani Ac</a>
+            <a class="display-link" href="../tv/" target="_blank">🖥️ TV Player</a>
+            <a class="display-link" href="../mobile/" target="_blank">📱 Mobil Uygulama</a>
         </div>
 
         <div class="section-title"><span class="icon">💱</span> DOVIZ KURLARI</div>
@@ -244,8 +247,8 @@
 
     <div class="toast" id="toast"></div>
 
+    <script src="js/admin-api.js"></script>
     <script>
-        var API = window.location.origin + '/api';
 
         var currencies = [
             { id: 'usd', code: 'us', symbol: 'USD', name: 'Amerikan Dolari' },
@@ -311,8 +314,7 @@
 
         // Load branches
         function loadBranches() {
-            fetch(API + '/branches')
-                .then(function(r) { return r.json(); })
+            AdminApi.get('/branches')
                 .then(function(branches) {
                     var sel = document.getElementById('branch-select');
                     sel.innerHTML = '';
@@ -322,14 +324,14 @@
                         opt.textContent = b.name;
                         sel.appendChild(opt);
                     });
-                });
+                })
+                .catch(function(err) { showToast('Subeler yuklenemedi: ' + err.message, true); });
         }
 
         // Load prices
         function loadPrices() {
             var branch = document.getElementById('branch-select').value;
-            fetch(API + '/prices?branch=' + branch)
-                .then(function(r) { return r.json(); })
+            AdminApi.get('/prices?branch=' + encodeURIComponent(branch))
                 .then(function(data) {
                     var prices = data.prices;
                     Object.keys(prices).forEach(function(key) {
@@ -342,7 +344,7 @@
                             'Son guncelleme: ' + d.toLocaleTimeString('tr-TR');
                     }
                 })
-                .catch(function() { showToast('Baglanti hatasi!', true); });
+                .catch(function(err) { showToast('Baglanti hatasi: ' + err.message, true); });
         }
 
         // Save all prices
@@ -354,20 +356,12 @@
                 var key = input.id.replace('input-', '');
                 prices[key] = input.value;
             });
-            fetch(API + '/prices', {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ branch: branch, prices: prices })
-            })
-            .then(function(r) { return r.json(); })
-            .then(function(data) {
-                if (data.success) {
-                    showToast('Fiyatlar guncellendi!');
-                } else {
-                    showToast('Hata: ' + (data.error || 'Bilinmeyen'), true);
-                }
-            })
-            .catch(function() { showToast('Baglanti hatasi!', true); });
+            AdminApi.put('/prices', { branch: branch, prices: prices })
+                .then(function() { showToast('Fiyatlar guncellendi!'); })
+                .catch(function(err) {
+                    if (AdminApi.guard(err)) { return; }
+                    showToast('Hata: ' + err.message, true);
+                });
         }
 
         // Toast notification
@@ -380,7 +374,8 @@
 
         // SSE real-time connection
         function connectSSE() {
-            var evtSource = new EventSource(API + '/events');
+            var evtSource = AdminApi.events();
+            if (!evtSource) { return; }
             evtSource.addEventListener('price-update', function(e) {
                 try {
                     var data = JSON.parse(e.data);

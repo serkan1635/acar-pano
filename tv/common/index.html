@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Acar Doviz Signage</title>
+    <link rel="stylesheet" href="css/launcher.css">
+</head>
+<body>
+    <!-- Ekran 1: Acilis -->
+    <div id="splash" class="screen active">
+        <div class="logo-mark">A</div>
+        <div class="splash-title">ACAR DOVIZ ALTIN A.S.</div>
+        <div class="splash-sub">DIGITAL SIGNAGE</div>
+        <div class="spinner"></div>
+        <div id="splash-status" class="splash-status">Baslatiliyor...</div>
+    </div>
+
+    <!-- Ekran 2: Yayin (uzak ekran iframe icinde) -->
+    <div id="player" class="screen">
+        <iframe id="display-frame" title="Fiyat Ekrani" frameborder="0"></iframe>
+        <div id="offline-badge" class="offline-badge hidden">SUNUCU BAGLANTISI YOK</div>
+        <div class="hint-bar" id="hint-bar">Ayarlar icin GERI / RETURN tusuna basin</div>
+    </div>
+
+    <!-- Ekran 3: Ayarlar -->
+    <div id="setup" class="screen">
+        <div class="setup-card">
+            <div class="setup-head">
+                <div class="logo-mark small">A</div>
+                <div>
+                    <h1>EKRAN AYARLARI</h1>
+                    <p>Sunucu adresini ve ekran tipini secin</p>
+                </div>
+            </div>
+
+            <label class="field">
+                <span class="field-label">SUNUCU ADRESI</span>
+                <input id="in-server" class="focusable" type="url" inputmode="url"
+                       placeholder="http://192.168.1.100:8080" data-row="0">
+                <span class="field-help">Ornek: http://192.168.1.100:8080 veya https://pano.acardoviz.com</span>
+            </label>
+
+            <div class="field">
+                <span class="field-label">EKRAN TIPI</span>
+                <div class="option-row">
+                    <button class="option focusable" data-field="screen" data-value="doviz" data-row="1">DOVIZ</button>
+                    <button class="option focusable" data-field="screen" data-value="altin" data-row="1">ALTIN</button>
+                    <button class="option focusable" data-field="screen" data-value="rotate" data-row="1">SIRAYLA</button>
+                </div>
+            </div>
+
+            <label class="field">
+                <span class="field-label">SUBE KODU</span>
+                <input id="in-branch" class="focusable" type="text" placeholder="merkez" data-row="2">
+            </label>
+
+            <div class="field">
+                <span class="field-label">SIRAYLA MODU BEKLEME (SANIYE)</span>
+                <div class="option-row">
+                    <button class="option focusable" data-field="rotateSeconds" data-value="15" data-row="3">15</button>
+                    <button class="option focusable" data-field="rotateSeconds" data-value="30" data-row="3">30</button>
+                    <button class="option focusable" data-field="rotateSeconds" data-value="60" data-row="3">60</button>
+                </div>
+            </div>
+
+            <div id="test-result" class="test-result"></div>
+
+            <div class="button-row">
+                <button id="btn-test" class="btn focusable" data-row="4">BAGLANTIYI TEST ET</button>
+                <button id="btn-save" class="btn primary focusable" data-row="4">KAYDET VE BASLAT</button>
+            </div>
+
+            <div class="setup-foot">
+                <span id="device-info"></span>
+                <span>v<span id="app-version">1.0.0</span></span>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/launcher.js"></script>
+</body>
+</html>
