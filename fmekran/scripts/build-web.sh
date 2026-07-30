@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# public_html'e yuklenecek paketi hazirlar: dist/public_html + dist/fmekran-public_html.zip
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+DIST="$ROOT/dist"
+OUT="$DIST/public_html"
+
+rm -rf "$OUT" "$DIST/fmekran-public_html.zip"
+mkdir -p "$OUT"
+
+cp -r "$ROOT"/web/. "$OUT/"
+mkdir -p "$OUT/data" "$OUT/media"
+find "$OUT" -name '.gitkeep' -delete
+
+cat > "$OUT/OKU-BENI.txt" <<'TXT'
+FMEKRAN SIGNAGE - PAYLASIMLI HOSTING KURULUMU
+=============================================
+
+1) Bu klasorun ICINDEKILERI FileZilla ile public_html klasorune yukleyin.
+   (index.html, player.html, sync.php, upload.php, delete.php, rss.php,
+    .htaccess, data/, media/)
+
+2) Klasor izinleri:
+      data   -> 755 (mumkunse 775), yazilabilir olmali
+      media  -> 755 (mumkunse 775), yazilabilir olmali
+
+3) Kontrol:
+      https://SUNUCU-ADRESINIZ/sync.php?time=1   -> {"now":...} donmeli
+      https://SUNUCU-ADRESINIZ/                  -> yonetim paneli
+      https://SUNUCU-ADRESINIZ/player.html       -> TV oynatici (eslestirme kodu)
+
+4) Ilk giris: superadmin / fmekran123  (hemen degistirin)
+
+5) TV'ler: player.html adresini TV tarayicisinda veya FMEkran TV
+   uygulamasinda (Tizen/webOS/Android) acin, ekranda cikan 6 haneli kodu
+   panelde Ekranlar -> + Ekran Ekle bolumune girin.
+
+NOT: data/ klasoru .htaccess ile web erisimine kapatilmistir. Hosting
+Apache degilse (nginx vb.) data/ klasorunun disaridan okunmadigini
+mutlaka kontrol edin.
+TXT
+
+( cd "$DIST" && zip -qr fmekran-public_html.zip public_html )
+
+echo "Hazir: $DIST/public_html"
+echo "Hazir: $DIST/fmekran-public_html.zip"

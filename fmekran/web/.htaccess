@@ -1,0 +1,39 @@
+# FMEKRAN Signage - paylasimli hosting (Apache) ayarlari
+DirectoryIndex index.html
+
+# data/ klasoru web'den okunamaz (panel verileri, RSS onbellegi)
+RedirectMatch 404 ^/(.*/)?data/
+
+<IfModule mod_php.c>
+    php_value upload_max_filesize 1024M
+    php_value post_max_size 1040M
+    php_value max_execution_time 600
+    php_value memory_limit 512M
+</IfModule>
+<IfModule mod_php7.c>
+    php_value upload_max_filesize 1024M
+    php_value post_max_size 1040M
+    php_value max_execution_time 600
+    php_value memory_limit 512M
+</IfModule>
+
+<IfModule mod_mime.c>
+    AddType video/mp4 .mp4 .m4v
+    AddType video/webm .webm
+    AddType video/quicktime .mov
+    AddType image/webp .webp
+</IfModule>
+
+# Panel ve oynatici her zaman guncel gelsin, medya onbelleklenebilir
+<IfModule mod_headers.c>
+    <FilesMatch "\.(html|php)$">
+        Header set Cache-Control "no-cache, no-store, must-revalidate"
+    </FilesMatch>
+</IfModule>
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType video/mp4 "access plus 7 days"
+    ExpiresByType image/jpeg "access plus 7 days"
+    ExpiresByType image/png "access plus 7 days"
+    ExpiresByType image/webp "access plus 7 days"
+</IfModule>

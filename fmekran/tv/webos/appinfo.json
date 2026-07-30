@@ -1,0 +1,17 @@
+{
+  "id": "com.fmekran.player",
+  "version": "1.0.0",
+  "vendor": "FMEkran",
+  "type": "web",
+  "main": "index.html",
+  "title": "FMEkran Player",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "bgColor": "#0b1020",
+  "iconColor": "#5b7cff",
+  "disableBackHistoryAPI": true,
+  "requiredPermissions": [
+    "time.query",
+    "settings.read"
+  ]
+}

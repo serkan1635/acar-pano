@@ -1,0 +1,2255 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FMEkran — Digital Signage Yönetim Paneli</title>
+<style>
+:root{
+  --acc:#5B7CFF; --acc-dim:#4463DB; --acc-soft:#EEF1FF; --acc-soft2:#DEE6FF;
+  --bg:#F4F6FB; --surface:#FFFFFF; --border:#E3E7F2; --ink:#171B2E; --ink2:#6A7190; --ink3:#9AA1BC;
+  --ok:#22B573; --warn:#E9A23B; --err:#E05B5B; --dark:#0B1020; --dark2:#141C36;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;}
+button{font-family:inherit;cursor:pointer;}
+input,select,textarea{font-family:inherit;font-size:13.5px;padding:9px 11px;border:1px solid var(--border);border-radius:9px;background:#fff;color:var(--ink);outline:none;width:100%;}
+input:focus,select:focus{border-color:var(--acc);}
+.btn{background:var(--acc);color:#fff;border:none;padding:9px 16px;border-radius:9px;font-size:13px;font-weight:600;}
+.btn:hover{background:var(--acc-dim);}
+.btn2{background:var(--surface);color:var(--ink);border:1px solid var(--border);padding:8px 14px;border-radius:9px;font-size:12.5px;}
+.btn-err{background:#FCE9E9;color:var(--err);border:1px solid #F3C8C8;padding:7px 12px;border-radius:8px;font-size:12px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:100px;letter-spacing:.03em;}
+.tag-on{background:#E4F7EE;color:var(--ok);} .tag-off{background:#FCE9E9;color:var(--err);}
+.tag-t{background:var(--acc-soft);color:var(--acc-dim);}
+h2{font-size:19px;font-weight:800;letter-spacing:-.01em;}
+.sub{color:var(--ink2);font-size:12.5px;}
+
+/* Login */
+#login{position:fixed;inset:0;background:linear-gradient(150deg,var(--dark),var(--dark2));display:none;align-items:center;justify-content:center;z-index:100;}
+.login-box{background:#fff;border-radius:18px;padding:34px 32px;width:min(400px,92vw);}
+.login-logo{font-size:24px;font-weight:900;letter-spacing:.04em;text-align:center;}
+.login-logo span{color:var(--acc);}
+.login-sub{text-align:center;color:var(--ink2);font-size:12.5px;margin:6px 0 20px;}
+.field{margin-bottom:13px;} .field label{display:block;font-size:11.5px;font-weight:700;color:var(--ink2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;}
+.login-err{display:none;background:#FCE9E9;color:var(--err);font-size:12.5px;padding:9px 12px;border-radius:8px;margin-bottom:12px;}
+.login-hint{text-align:center;font-size:11.5px;color:var(--ink3);margin-top:14px;}
+
+/* Shell */
+#app{display:none;}
+.shell{display:flex;min-height:100vh;}
+.side{width:228px;background:var(--dark);color:#fff;padding:18px 12px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;}
+.side .logo{font-size:17px;font-weight:900;letter-spacing:.05em;padding:6px 10px 18px;}
+.side .logo span{color:var(--acc);}
+.nav{display:flex;flex-direction:column;gap:3px;flex:1;}
+.nav button{background:none;border:none;color:rgba(255,255,255,.62);text-align:left;padding:10px 12px;border-radius:9px;font-size:13.5px;font-weight:600;display:flex;gap:9px;align-items:center;}
+.nav button:hover{background:rgba(255,255,255,.06);color:#fff;}
+.nav button.active{background:var(--acc);color:#fff;}
+.side .foot{font-size:11px;color:rgba(255,255,255,.35);padding:10px;}
+.main{flex:1;padding:26px 30px 60px;max-width:1220px;}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;}
+.grid{display:grid;gap:14px;}
+.g4{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));}
+.g3{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));}
+.kpi .v{font-size:26px;font-weight:800;margin-top:2px;}
+.kpi .l{font-size:11px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em;}
+
+/* Super admin */
+#superadmin{display:none;min-height:100vh;background:linear-gradient(150deg,var(--dark),var(--dark2));padding:28px 22px 60px;}
+.sa-wrap{max-width:1100px;margin:0 auto;}
+.sa-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:18px 20px;color:#fff;}
+.sa-btn{background:var(--acc);color:#fff;border:none;padding:9px 16px;border-radius:9px;font-size:13px;font-weight:700;}
+.sa-btn2{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);padding:8px 14px;border-radius:8px;font-size:12.5px;}
+
+/* Wall grid preview */
+.wall-grid{display:grid;gap:4px;background:#0B1020;padding:8px;border-radius:10px;}
+.wall-cell{background:var(--dark2);border:1px dashed rgba(255,255,255,.25);border-radius:6px;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-size:11px;gap:5px;padding:6px;text-align:center;}
+.wall-cell select{width:92%;font-size:11px;padding:5px 6px;}
+
+/* Medya grid */
+.med{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface);}
+.med .thumb{height:120px;background:#0B1020;display:flex;align-items:center;justify-content:center;color:#fff;font-size:34px;overflow:hidden;}
+.med .thumb img{width:100%;height:100%;object-fit:cover;}
+.med .info{padding:10px 12px;}
+.med .name{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.med .meta{font-size:11px;color:var(--ink2);margin-top:3px;}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 20px;border-radius:100px;font-size:13px;display:none;z-index:200;max-width:86vw;}
+#prog{position:fixed;top:0;left:0;height:3px;background:var(--acc);width:0;z-index:300;transition:width .2s;}
+.row{display:flex;align-items:center;gap:10px;}
+.spread{justify-content:space-between;}
+table{width:100%;border-collapse:collapse;}
+th{font-size:11px;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em;text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);}
+td{padding:11px 10px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle;}
+
+/* ── Modal sistemi (Faz 1) ── */
+#mOv{position:fixed;inset:0;background:rgba(11,16,32,.55);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:150;padding:16px;}
+.modal{background:#fff;border-radius:16px;width:min(460px,94vw);max-height:88vh;overflow:auto;box-shadow:0 24px 70px rgba(11,16,32,.35);animation:mpop .18s ease;}
+@keyframes mpop{from{transform:scale(.96) translateY(8px);opacity:0;}to{transform:none;opacity:1;}}
+.modal .mh{padding:18px 22px 0;font-size:16.5px;font-weight:800;}
+.modal .mb{padding:14px 22px 6px;}
+.modal .mf{padding:14px 22px 20px;display:flex;gap:10px;justify-content:flex-end;}
+.modal .field label{margin-top:2px;}
+.mrule{background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:8px 12px;font-size:12.5px;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.daygrid{display:flex;gap:5px;flex-wrap:wrap;}
+.daygrid label{display:flex;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:5px 8px;font-size:12px;cursor:pointer;text-transform:none;letter-spacing:0;color:var(--ink);font-weight:600;}
+.daygrid input{width:auto;}
+.mrow2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+
+/* Faz 7: serbest yerleşim editörü */
+#rgTuval{position:relative;width:100%;aspect-ratio:16/9;background:#0B1020;border-radius:10px;overflow:hidden;user-select:none;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:5% 8.888%;}
+.rgKutu{position:absolute;background:rgba(91,124,255,.28);border:2px solid var(--acc);border-radius:6px;cursor:move;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;text-align:center;padding:4px;}
+.rgKutu.ana{background:rgba(34,181,115,.28);border-color:var(--ok);}
+.rgTut{position:absolute;right:-6px;bottom:-6px;width:14px;height:14px;background:#fff;border:2px solid var(--acc);border-radius:4px;cursor:nwse-resize;}
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<div id="boot" style="position:fixed;inset:0;background:var(--dark);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;letter-spacing:.06em;z-index:99;">FM<span style="color:var(--acc)">EKRAN</span>&nbsp;yükleniyor…</div>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="login-box">
+    <div class="login-logo">FM<span>EKRAN</span></div>
+    <div class="login-sub">Digital Signage Yönetim Paneli</div>
+    <div class="login-err" id="loginErr"></div>
+    <div class="field"><label>Firma</label><select id="loginFirm"></select></div>
+    <div class="field"><label>Kullanıcı adı</label><input id="loginUser" autocomplete="username"></div>
+    <div class="field"><label>Şifre</label><input id="loginPass" type="password" autocomplete="current-password"></div>
+    <button class="btn" style="width:100%;padding:12px;" id="loginBtn">Giriş Yap</button>
+    <div class="login-hint">Süper Admin: <b>superadmin / fmekran123</b> · Firma: <b>yonetici / 1234</b></div>
+  </div>
+</div>
+
+<!-- SÜPER ADMİN -->
+<div id="superadmin">
+  <div class="sa-wrap">
+    <div class="row spread" style="margin-bottom:24px;">
+      <div class="row">
+        <div style="width:44px;height:44px;border-radius:12px;background:var(--acc);display:flex;align-items:center;justify-content:center;font-size:22px;">📡</div>
+        <div>
+          <div style="color:#fff;font-size:19px;font-weight:800;">FMEkran — Süper Admin</div>
+          <div style="color:rgba(255,255,255,.5);font-size:12px;">Firmalar · Limitler · Genel bakış</div>
+        </div>
+      </div>
+      <div class="row">
+        <button class="sa-btn2" onclick="saSifre()">🔑 Şifre</button>
+        <button class="sa-btn2" onclick="saCikis()">Çıkış</button>
+      </div>
+    </div>
+    <div id="saOzet" class="grid g4" style="margin-bottom:24px;"></div>
+    <div class="row spread" style="margin-bottom:10px;">
+      <div style="color:rgba(255,255,255,.5);font-size:11px;font-weight:700;letter-spacing:.08em;">FİRMALAR</div>
+      <button class="sa-btn" onclick="firmaEkle()">+ Yeni Firma</button>
+    </div>
+    <div id="saFirmalar" style="display:flex;flex-direction:column;gap:12px;"></div>
+  </div>
+</div>
+
+<!-- FİRMA PANELİ -->
+<div id="app"><div class="shell">
+  <aside class="side">
+    <div class="logo">FM<span>EKRAN</span></div>
+    <button id="saDonBtn" onclick="saDon()" style="display:none;margin:0 4px 12px;padding:8px;border-radius:8px;border:1px dashed var(--acc);background:rgba(91,124,255,.12);color:#ADC0FF;font-size:11.5px;font-weight:700;">👑 Süper Admin'e Dön</button>
+    <div class="nav">
+      <button data-s="genel" onclick="go('genel')">📊 Genel Bakış</button>
+      <button data-s="ekranlar" onclick="go('ekranlar')">📺 Ekranlar</button>
+      <button data-s="walls" onclick="go('walls')">🧱 Video Wall</button>
+      <button data-s="medya" onclick="go('medya')">🖼️ Medya</button>
+      <button data-s="playlist" onclick="go('playlist')">🎞️ Playlistler</button>
+      <button data-s="kamp" onclick="go('kamp')">📣 Kampanyalar</button>
+      <button data-s="dataset" onclick="go('dataset')">📋 Veri Tabloları</button>
+      <button data-s="raporlar" onclick="go('raporlar')">📊 Raporlar</button>
+    </div>
+    <div class="foot"><span id="firmAd"></span><br><a href="#" onclick="cikis();return false;" style="color:rgba(255,255,255,.55);">Çıkış yap →</a></div>
+  </aside>
+  <main class="main" id="main"></main>
+</div></div>
+
+<div id="toast"></div>
+<input type="file" id="fileInp" multiple accept="image/*,video/mp4,video/webm" style="display:none;">
+
+<script>
+/* ══════════ ORTAK ÇEKİRDEK ══════════ */
+function sha256(ascii){function rr(v,a){return(v>>>a)|(v<<(32-a));}
+ascii=unescape(encodeURIComponent(ascii));
+var mp=Math.pow,mw=mp(2,32),res='',words=[],bl=ascii.length*8;
+var h=sha256.h=sha256.h||[],k=sha256.k=sha256.k||[],pc=k.length,ic={};
+for(var cd=2;pc<64;cd++){if(!ic[cd]){for(var i=0;i<313;i+=cd)ic[i]=cd;h[pc]=(mp(cd,.5)*mw)|0;k[pc++]=(mp(cd,1/3)*mw)|0;}}
+ascii+='\x80';while(ascii.length%64-56)ascii+='\x00';
+for(i=0;i<ascii.length;i++){var j=ascii.charCodeAt(i);if(j>>8)return;words[i>>2]|=j<<((3-i)%4)*8;}
+words[words.length]=(bl/mw)|0;words[words.length]=bl;
+for(j=0;j<words.length;){var w=words.slice(j,j+=16),oh=h;h=h.slice(0,8);
+for(i=0;i<64;i++){var w15=w[i-15],w2=w[i-2],a=h[0],e=h[4];
+var t1=h[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&h[5])^((~e)&h[6]))+k[i]+(w[i]=(i<16)?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);
+var t2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&h[1])^(a&h[2])^(h[1]&h[2]));
+h=[(t1+t2)|0].concat(h);h[4]=(h[4]+t1)|0;}
+for(i=0;i<8;i++)h[i]=(h[i]+oh[i])|0;}
+for(i=0;i<8;i++)for(j=3;j+1;j--){var b=(h[i]>>(j*8))&255;res+=((b<16)?0:'')+b.toString(16);}
+return res;}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+let _tt=null; function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(_tt);_tt=setTimeout(()=>t.style.display='none',3200);}
+function prog(p){document.getElementById('prog').style.width=(p==null?0:p)+'%';if(p>=100)setTimeout(()=>prog(0),400);}
+const $=id=>document.getElementById(id);
+
+/* window.storage şimi (localStorage + sync.php) — denenmiş katman */
+if(!window.storage){
+  window.storage={__server:null,
+    async get(key){
+      if(this.__server!==false){try{
+        const r=await fetch('sync.php?key='+encodeURIComponent(key),{cache:'no-store'});
+        if(r.ok){const j=await r.json();this.__server=true;
+          if(typeof j.value==='string'){try{localStorage.setItem(key,j.value);}catch(e){} return{key,value:j.value};}}
+        else if(this.__server===null)this.__server=false;
+      }catch(e){if(this.__server===null)this.__server=false;}}
+      const v=localStorage.getItem(key); if(v===null)throw new Error('yok:'+key); return{key,value:v};
+    },
+    async set(key,value){
+      try{localStorage.setItem(key,value);}catch(e){}
+      if(this.__server!==false){try{
+        const r=await fetch('sync.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,value})});
+        this.__server=r.ok?true:(this.__server===null?false:this.__server);
+      }catch(e){if(this.__server===null)this.__server=false;}}
+      return{key,value};
+    }};
+}
+async function loadKey(key,seed){ try{const r=await window.storage.get(key);return JSON.parse(r.value);}catch(e){const v=seed();window.storage.set(key,JSON.stringify(v));return v;} }
+
+/* Wall dilim matematiği — player ile birebir aynı */
+function computeTileRects(srcW,srcH,rows,cols,bezelPct){
+  const b=(bezelPct||0)/100;
+  const cw=srcW/(cols+(cols-1)*b),gx=cw*b, ch=srcH/(rows+(rows-1)*b),gy=ch*b;
+  const rects=[];
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)
+    rects.push({x:Math.round(c*(cw+gx)),y:Math.round(r*(ch+gy)),w:Math.round(cw),h:Math.round(ch),row:r,col:c});
+  return rects;
+}
+
+/* ══════════ VERİ KATMANI ══════════ */
+let FIRMS=[], SADMIN=null, F=null, isSuper=false, currentUser=null;
+let DB={media:[],playlists:[],screens:[],walls:[]};
+const KN=['media','playlists','screens','walls'];
+const K=n=>'ds:'+F+':'+n;
+
+function seedFirms(){return[{id:'f1',name:'Demo Firma',active:true,maxScreens:10,storageGB:5}];}
+function seedSAdmin(){return{username:'superadmin',password:'fmekran123',name:'Süper Admin'};}
+function seedUsers(){return[{id:'u1',name:'Firma Yöneticisi',username:'yonetici',password:'1234',role:'Yönetici',status:'active'}];}
+async function loadGlobal(){ FIRMS=await loadKey('ds:global:firms',seedFirms); SADMIN=await loadKey('ds:global:admin',seedSAdmin); }
+function pGlobal(w){ window.storage.set(w==='admin'?'ds:global:admin':'ds:global:firms', JSON.stringify(w==='admin'?SADMIN:FIRMS)); }
+async function loadFirm(){
+  DB.media=await loadKey(K('media'),()=>[]);
+  DB.playlists=await loadKey(K('playlists'),()=>[]);
+  DB.screens=await loadKey(K('screens'),()=>[]);
+  DB.walls=await loadKey(K('walls'),()=>[]);
+  DB.users=await loadKey(K('users'),seedUsers);
+  DB.groups=await loadKey(K('groups'),()=>[]);
+}
+function persist(n){ return window.storage.set(K(n), JSON.stringify(DB[n])); }
+function checkPass(u,p){
+  if(u.password_sha) return u.password_sha===sha256(p);
+  if(u.password!==undefined){ if(u.password===p){u.password_sha=sha256(p);delete u.password;return true;} return false;}
+  return false;
+}
+
+/* ══════════ GİRİŞ ══════════ */
+function fillFirmSelect(){
+  $('loginFirm').innerHTML=FIRMS.filter(f=>f.active!==false).map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join('')+'<option value="__super">👑 Süper Admin</option>';
+}
+async function tryLogin(){
+  const u=$('loginUser').value.trim(), p=$('loginPass').value, sec=$('loginFirm').value, err=$('loginErr');
+  if(sec==='__super'||u===SADMIN.username){
+    if(u!==SADMIN.username||!checkPass(SADMIN,p)){err.style.display='block';err.textContent='Süper admin bilgileri hatalı.';return;}
+    pGlobal('admin'); err.style.display='none'; isSuper=true;
+    $('login').style.display='none'; openSA();
+    if(p==='fmekran123')setTimeout(()=>toast('⚠️ superadmin şifresini değiştirin'),1000);
+    return;
+  }
+  isSuper=false; F=sec;
+  const fr=FIRMS.find(x=>x.id===F);
+  if(!fr||fr.active===false){err.style.display='block';err.textContent='Firma aktif değil.';return;}
+  $('loginBtn').textContent='Yükleniyor…';
+  await loadFirm();
+  $('loginBtn').textContent='Giriş Yap';
+  const found=DB.users.find(x=>x.username===u&&checkPass(x,p));
+  if(!found){err.style.display='block';err.textContent='Kullanıcı adı veya şifre hatalı.';return;}
+  persist('users'); err.style.display='none'; currentUser=found;
+  girisApp(fr);
+  if(p==='1234')setTimeout(()=>toast('⚠️ Varsayılan şifreyi değiştirin (Genel Bakış → Şifre)'),1000);
+}
+function girisApp(fr){
+  $('login').style.display='none'; $('superadmin').style.display='none';
+  $('app').style.display='block';
+  $('firmAd').textContent=fr.name;
+  $('saDonBtn').style.display=isSuper?'':'none';
+  go('genel');
+  startPing();
+}
+function cikis(){ currentUser=null; F=null; $('app').style.display='none'; if(isSuper){openSA();}else{$('login').style.display='flex';$('loginPass').value='';} }
+
+/* ══════════ SÜPER ADMİN ══════════ */
+async function openSA(){
+  $('app').style.display='none'; $('superadmin').style.display='block';
+  renderSA();
+}
+function saCikis(){ isSuper=false; $('superadmin').style.display='none'; $('login').style.display='flex'; $('loginPass').value=''; }
+function saDon(){ currentUser=null; $('app').style.display='none'; openSA(); }
+function saSifre(){
+  const e=prompt('Mevcut şifre:'); if(e===null)return;
+  if(!checkPass(SADMIN,e)){toast('Hatalı');return;}
+  const y=prompt('Yeni şifre (min 6):'); if(!y||y.length<6){toast('Geçersiz');return;}
+  SADMIN.password_sha=sha256(y); delete SADMIN.password; pGlobal('admin'); toast('✅ Güncellendi');
+}
+async function renderSA(){
+  const kpi=(l,v)=>`<div class="sa-card"><div style="font-size:11px;color:rgba(255,255,255,.5);font-weight:700;letter-spacing:.05em;">${l}</div><div style="font-size:24px;font-weight:800;margin-top:3px;">${v}</div></div>`;
+  let toplamEkran=0, online=0;
+  for(const f of FIRMS){
+    try{ const scr=JSON.parse((await window.storage.get('ds:'+f.id+':screens')).value)||[];
+      toplamEkran+=scr.length;
+      for(const s of scr){ try{ const pg=JSON.parse((await window.storage.get('ds:'+f.id+':ping:'+s.id)).value); if(Date.now()-pg.t<90000)online++; }catch(e){} }
+    }catch(e){}
+  }
+  $('saOzet').innerHTML=kpi('FİRMA',FIRMS.length)+kpi('TOPLAM EKRAN',toplamEkran)+kpi('ONLINE EKRAN',online)+kpi('SUNUCU',window.storage.__server?'✅ Bağlı':'⚠️ Lokal');
+  $('saFirmalar').innerHTML=FIRMS.map(f=>`
+    <div class="sa-card" style="${f.active===false?'opacity:.55;':''}">
+      <div class="row spread" style="flex-wrap:wrap;gap:10px;">
+        <div>
+          <div style="font-size:15.5px;font-weight:800;">📡 ${esc(f.name)} ${f.active===false?'<span style="color:#E8927C;font-size:11px;margin-left:6px;">PASİF</span>':''}</div>
+          <div style="font-size:11.5px;color:rgba(255,255,255,.45);margin-top:2px;">ID: ${f.id} · Limit: ${f.maxScreens} ekran, ${f.storageGB} GB depolama</div>
+        </div>
+        <div class="row" style="flex-wrap:wrap;">
+          <button class="sa-btn" onclick="saGir('${f.id}')">Panele Gir →</button>
+          <button class="sa-btn2" onclick="firmaDuzenle('${f.id}')">Düzenle</button>
+          <button class="sa-btn2" onclick="firmaToggle('${f.id}')">${f.active===false?'Aktifleştir':'Pasifleştir'}</button>
+          <button class="sa-btn2" style="color:#E8927C;border-color:rgba(232,110,90,.4);" onclick="firmaSil('${f.id}')">Sil</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+function firmaEkle(){
+  const n=prompt('Firma adı:'); if(!n||!n.trim())return;
+  const ekran=parseInt(prompt('Ekran limiti:','10'))||10;
+  const gb=parseInt(prompt('Depolama limiti (GB):','5'))||5;
+  FIRMS.push({id:'f'+Date.now(),name:n.trim(),active:true,maxScreens:ekran,storageGB:gb});
+  pGlobal('firms'); fillFirmSelect(); renderSA(); toast('✅ Firma eklendi · Giriş: yonetici / 1234');
+}
+function firmaDuzenle(id){
+  const f=FIRMS.find(x=>x.id===id); if(!f)return;
+  const n=prompt('Firma adı:',f.name); if(n===null)return;
+  const ekran=parseInt(prompt('Ekran limiti:',f.maxScreens)); const gb=parseInt(prompt('Depolama (GB):',f.storageGB));
+  if(n.trim())f.name=n.trim(); if(ekran>0)f.maxScreens=ekran; if(gb>0)f.storageGB=gb;
+  pGlobal('firms'); fillFirmSelect(); renderSA(); toast('✅ Güncellendi');
+}
+function firmaToggle(id){ const f=FIRMS.find(x=>x.id===id); if(!f)return; f.active=f.active===false; pGlobal('firms'); fillFirmSelect(); renderSA(); }
+function firmaSil(id){
+  if(FIRMS.length===1){toast('Son firma silinemez');return;}
+  const f=FIRMS.find(x=>x.id===id);
+  if(!confirm('"'+f.name+'" silinsin mi? (Sunucudaki medya dosyaları silinmez)'))return;
+  FIRMS=FIRMS.filter(x=>x.id!==id); pGlobal('firms'); fillFirmSelect(); renderSA(); toast('Silindi');
+}
+async function saGir(id){
+  F=id; const fr=FIRMS.find(x=>x.id===id);
+  $('superadmin').style.display='none'; $('boot').style.display='flex';
+  await loadFirm();
+  $('boot').style.display='none';
+  currentUser={name:'Süper Admin',username:SADMIN.username,role:'Yönetici'};
+  girisApp(fr); toast('📡 '+fr.name+' paneline girildi');
+}
+
+/* ══════════ FİRMA PANELİ ══════════ */
+let cur='genel', pingIv=null, pingCache={};
+function go(s){ cur=s; document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.s===s)); render(); }
+function render(){ ({genel:rGenel,ekranlar:rEkranlar,walls:rWalls,medya:rMedya,playlist:rPlaylist})[cur](); }
+function startPing(){ if(pingIv)clearInterval(pingIv); cekPing(); pingIv=setInterval(()=>{cekPing(); if(cur==='ekranlar'||cur==='genel')render();},15000); }
+async function cekPing(){
+  for(const s of DB.screens){
+    try{ pingCache[s.id]=JSON.parse((await window.storage.get(K('ping:'+s.id))).value); }catch(e){ pingCache[s.id]=null; }
+  }
+}
+const online=s=>{ const p=pingCache[s.id]; return p&&(Date.now()-p.t<90000); };
+
+/* — GENEL — */
+function rGenel(){
+  const fr=FIRMS.find(x=>x.id===F)||{};
+  const on=DB.screens.filter(online).length;
+  const boyut=DB.media.reduce((a,m)=>a+(m.size||0),0);
+  $('main').innerHTML=`
+  <div class="topbar"><div><h2>Genel Bakış</h2><div class="sub">${esc(fr.name||'')} · ${new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'})}</div></div>
+  <button class="btn2" onclick="sifreDegistir()">🔑 Şifre Değiştir</button></div>
+  <div class="grid g4">
+    <div class="card kpi"><div class="l">Ekranlar</div><div class="v">${DB.screens.length} <span style="font-size:13px;color:var(--ok);">(${on} online)</span></div></div>
+    <div class="card kpi"><div class="l">Video Wall</div><div class="v">${DB.walls.length}</div></div>
+    <div class="card kpi"><div class="l">Medya</div><div class="v">${DB.media.length} <span style="font-size:13px;color:var(--ink2);">${(boyut/1048576).toFixed(0)} MB / ${fr.storageGB||5} GB</span></div></div>
+    <div class="card kpi"><div class="l">Playlist</div><div class="v">${DB.playlists.length}</div></div>
+  </div>
+  <div class="card" style="margin-top:16px;">
+    <b>🚀 Hızlı Başlangıç</b>
+    <div class="sub" style="margin-top:8px;line-height:1.8;">
+      1) TV'de <b>player.html</b> adresini açın → ekranda 6 haneli kod çıkar<br>
+      2) <b>Ekranlar → + Ekran Ekle</b> → kodu girin → ekran bağlanır<br>
+      3) <b>Medya</b>'ya görsel/video yükleyin → <b>Playlist</b> oluşturun → ekrana atayın<br>
+      4) 5'li duvar için: <b>Video Wall → + Yeni Duvar</b> → ekranları hücrelere yerleştirin → <b>Parçaları Hazırla</b> ile kayıpsız render
+    </div>
+  </div>`;
+}
+function sifreDegistir(){
+  const u=DB.users.find(x=>x.username===currentUser.username)||DB.users[0];
+  const e=prompt('Mevcut şifre:'); if(e===null)return;
+  if(!checkPass(u,e)){toast('Hatalı');return;}
+  const y=prompt('Yeni şifre (min 4):'); if(!y||y.length<4){toast('Geçersiz');return;}
+  u.password_sha=sha256(y); delete u.password; persist('users'); toast('✅ Şifre güncellendi');
+}
+
+/* — EKRANLAR — */
+function rEkranlar(){
+  $('main').innerHTML=`
+  <div class="topbar"><div><h2>Ekranlar</h2><div class="sub">TV'lerinizi eşleştirin, playlist atayın, zamanlayın</div></div>
+  <button class="btn" onclick="ekranEkle()">+ Ekran Ekle (TV kodu)</button></div>
+  <div class="card" style="padding:0;overflow:auto;">
+  <table><tr><th>Durum</th><th>Ad</th><th>Çözünürlük</th><th>Video Wall</th><th>Playlist</th><th>Zamanlama</th><th style="text-align:right;">İşlem</th></tr>
+  ${DB.screens.map(s=>{
+    const w=DB.walls.find(x=>x.id===s.wallId);
+    const pl=DB.playlists.find(p=>p.id===s.playlistId);
+    const pg=pingCache[s.id];
+    return `<tr>
+      <td><span class="tag ${online(s)?'tag-on':'tag-off'}">${online(s)?'● ONLINE':'○ OFFLINE'}</span></td>
+      <td><b>${esc(s.name)}</b></td>
+      <td class="sub">${pg?pg.w+'×'+pg.h:'—'}</td>
+      <td>${w?'<span class="tag tag-t">🧱 '+esc(w.name)+' · P'+((s.wallCell||0)+1)+'</span>':'<span class="sub">—</span>'}</td>
+      <td>${w?'<span class="sub">duvardan</span>':(pl?esc(pl.name):'<span class="sub">atanmadı</span>')}</td>
+      <td class="sub">${(s.rules||[]).length? (s.rules.length+' kural'):'—'}</td>
+      <td style="text-align:right;white-space:nowrap;">
+        ${!w?`<button class="btn2" onclick="ekranPlaylist('${s.id}')">Playlist</button>
+        <button class="btn2" onclick="zamanlama('${s.id}','screens')">⏰</button>`:''}
+        <button class="btn2" onclick="ekranAd('${s.id}')">✎</button>
+        <button class="btn-err" onclick="ekranSil('${s.id}')">Sil</button>
+      </td></tr>`;
+  }).join('')||'<tr><td colspan="7" style="text-align:center;color:var(--ink2);padding:30px;">Henüz ekran yok. TV\'de player.html açıp "+ Ekran Ekle" ile kodu girin.</td></tr>'}
+  </table></div>
+  <div class="sub" style="margin-top:12px;">💡 TV adresi: <b>http://${location.host}/player.html</b> · Eşleştirmeyi sıfırlamak için TV'de <b>player.html?reset=1</b></div>`;
+}
+async function ekranEkle(){
+  const fr=FIRMS.find(x=>x.id===F);
+  if(fr&&DB.screens.length>=fr.maxScreens){toast('Ekran limiti doldu ('+fr.maxScreens+') — süper adminden artırın');return;}
+  const kod=(prompt("TV ekranındaki 6 haneli kodu girin:")||'').replace(/\s/g,'').toUpperCase();
+  if(kod.length!==6){if(kod)toast('Kod 6 haneli olmalı');return;}
+  let pair=null;
+  try{ pair=JSON.parse((await window.storage.get('ds:pair:'+kod)).value); }catch(e){}
+  if(!pair){
+    if(window.storage.__server===false){ toast('⚠️ Panel sunucuya bağlı değil! Paneli http://localhost:8080 adresinden açın (dosyadan değil)'); return; }
+    toast('Kod sunucuda yok — TV penceresi de http:// adresiyle açılmış olmalı (file:// olmaz) ve TV ile panel AYNI sunucuyu kullanmalı. TV\'de kodun altındaki "Sunucu:" satırına bakın.');
+    return;
+  }
+  if(pair.assigned){toast('Bu kod zaten kullanılmış');return;}
+  const name=prompt('Ekran adı:','Ekran '+(DB.screens.length+1))||('Ekran '+(DB.screens.length+1));
+  const sc={id:'sc'+Date.now(),name:name.trim(),playlistId:null,wallId:null,wallCell:0,rules:[],anchor:Date.now(),fit:'contain'};
+  DB.screens.push(sc); await persist('screens');
+  pair.assigned={firm:F,screenId:sc.id};
+  await window.storage.set('ds:pair:'+kod, JSON.stringify(pair));
+  toast('✅ Ekran eşleşti: '+name+' — TV birkaç saniyede bağlanır');
+  rEkranlar();
+}
+function ekranAd(id){ const s=DB.screens.find(x=>x.id===id); const n=prompt('Ekran adı:',s.name); if(n&&n.trim()){s.name=n.trim();persist('screens');rEkranlar();} }
+function ekranSil(id){
+  const s=DB.screens.find(x=>x.id===id);
+  if(!confirm('"'+s.name+'" silinsin mi? TV eşleştirme ekranına döner.'))return;
+  DB.walls.forEach(w=>{ w.cells=(w.cells||[]).map(c=>c===id?null:c); });
+  DB.screens=DB.screens.filter(x=>x.id!==id);
+  persist('screens'); persist('walls'); rEkranlar(); toast('Silindi');
+}
+function ekranPlaylist(id){
+  const s=DB.screens.find(x=>x.id===id);
+  if(!DB.playlists.length){toast('Önce bir playlist oluşturun');return;}
+  const sec=prompt('Playlist seçin:\n'+DB.playlists.map((p,i)=>(i+1)+') '+p.name).join('\n')+'\n0) Kaldır', '1');
+  if(sec===null)return; const n=parseInt(sec);
+  if(n===0){s.playlistId=null;} else if(DB.playlists[n-1]){s.playlistId=DB.playlists[n-1].id;} else {toast('Geçersiz');return;}
+  persist('screens'); rEkranlar(); toast('✅ Atandı');
+}
+/* Zamanlama: ekran veya wall için kural listesi */
+function zamanlama(id, tur){
+  const o=(tur==='walls'?DB.walls:DB.screens).find(x=>x.id===id);
+  o.rules=o.rules||[];
+  const list=o.rules.map((r,i)=>(i+1)+') '+r.days.join(',')+' günleri '+r.start+'-'+r.end+' → '+((DB.playlists.find(p=>p.id===r.playlistId)||{}).name||'?')).join('\n');
+  const sec=prompt('ZAMANLAMA KURALLARI (boş saatlerde varsayılan playlist döner)\n'+(list||'(kural yok)')+'\n\nE) Kural ekle · S<numara>) Sil (ör. S1) · İptal için boş bırakın','E');
+  if(!sec)return;
+  if(sec.toUpperCase()==='E'){
+    const g=prompt('Günler (1=Pzt … 7=Paz, virgülle — ör. 1,2,3,4,5):','1,2,3,4,5'); if(!g)return;
+    const days=g.split(',').map(x=>parseInt(x.trim())).filter(x=>x>=1&&x<=7);
+    const st=prompt('Başlangıç (SS:DD):','08:00'), en=prompt('Bitiş (SS:DD):','18:00');
+    if(!/^\d{2}:\d{2}$/.test(st)||!/^\d{2}:\d{2}$/.test(en)){toast('Saat biçimi SS:DD olmalı');return;}
+    if(!DB.playlists.length){toast('Önce playlist oluşturun');return;}
+    const p=prompt('Playlist:\n'+DB.playlists.map((p,i)=>(i+1)+') '+p.name).join('\n'),'1');
+    const pl=DB.playlists[parseInt(p)-1]; if(!pl){toast('Geçersiz');return;}
+    o.rules.push({days,start:st,end:en,playlistId:pl.id});
+  } else if(/^S\d+$/i.test(sec)){ o.rules.splice(parseInt(sec.slice(1))-1,1); }
+  else {toast('Anlaşılamadı');return;}
+  persist(tur); render(); toast('✅ Zamanlama güncellendi');
+}
+
+/* — VIDEO WALL — */
+function rWalls(){
+  $('main').innerHTML=`
+  <div class="topbar"><div><h2>Video Wall</h2><div class="sub">Birden çok ekran = tek dev görüntü · yatay (1×5), dikey (5×1) veya serbest ızgara</div></div>
+  <button class="btn" onclick="wallEkle()">+ Yeni Duvar</button></div>
+  <div class="grid g3">${DB.walls.map(w=>wallKart(w)).join('')||'<div class="card sub">Henüz duvar yok.</div>'}</div>`;
+}
+function wallKart(w){
+  const pl=DB.playlists.find(p=>p.id===w.playlistId);
+  const bos=DB.screens.filter(s=>!s.wallId||s.wallId===w.id);
+  const cells=[]; const total=w.rows*w.cols;
+  for(let i=0;i<total;i++){
+    const scId=(w.cells||[])[i];
+    const sc=DB.screens.find(s=>s.id===scId);
+    cells.push(`<div class="wall-cell">
+      <div style="opacity:.6;">P${i+1}${sc&&online(sc)?' <span style="color:#4ADE80;">●</span>':''}</div>
+      <select onchange="wallHucre('${w.id}',${i},this.value)">
+        <option value="">— boş —</option>
+        ${bos.map(s=>`<option value="${s.id}" ${scId===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}
+      </select></div>`);
+  }
+  const renderDurum=wallTileDurum(w);
+  return `<div class="card">
+    <div class="row spread"><b>🧱 ${esc(w.name)}</b><span class="tag tag-t">${w.rows}×${w.cols}${w.rows<w.cols?' · YATAY':w.rows>w.cols?' · DİKEY':''}</span></div>
+    <div class="sub" style="margin:4px 0 10px;">Çerçeve payı (bezel): %${w.bezel||0} · Önerilen kaynak: ${onerilenCozunurluk(w)}</div>
+    <div class="wall-grid" style="grid-template-columns:repeat(${w.cols},1fr);">${cells.join('')}</div>
+    <div class="row" style="margin-top:12px;flex-wrap:wrap;">
+      <button class="btn2" onclick="wallPlaylist('${w.id}')">🎞️ ${pl?esc(pl.name):'Playlist ata'}</button>
+      <button class="btn2" onclick="zamanlama('${w.id}','walls')">⏰ Zamanlama</button>
+      <button class="btn" onclick="wallRender('${w.id}')">⚙️ Parçaları Hazırla</button>
+      <button class="btn2" onclick="wallDuzenle('${w.id}')">✎</button>
+      <button class="btn-err" onclick="wallSil('${w.id}')">Sil</button>
+    </div>
+    <div class="sub" style="margin-top:8px;">${renderDurum}</div>
+  </div>`;
+}
+function onerilenCozunurluk(w){
+  const b=(w.bezel||0)/100;
+  return Math.round(1920*(w.cols+(w.cols-1)*b))+'×'+Math.round(1080*(w.rows+(w.rows-1)*b))+' px';
+}
+function wallTileDurum(w){
+  const pl=DB.playlists.find(p=>p.id===w.playlistId); if(!pl)return 'Playlist atanınca görseller kayıpsız parçalara bölünür.';
+  const key=w.rows+'x'+w.cols+'@'+(w.bezel||0);
+  const imgs=pl.items.map(it=>DB.media.find(m=>m.id===it.mediaId)).filter(m=>m&&m.type==='image');
+  const hazir=imgs.filter(m=>m.tiles&&m.tiles[key]).length;
+  if(!imgs.length)return 'Playlistte görsel yok (video/YouTube dilimlenerek oynar).';
+  return hazir===imgs.length ? '✅ Tüm görseller kayıpsız render edildi ('+hazir+'/'+imgs.length+')'
+    : '⚠️ '+(imgs.length-hazir)+' görsel render bekliyor — "Parçaları Hazırla"ya basın';
+}
+function wallEkle(){
+  const n=prompt('Duvar adı:','Video Wall 1'); if(!n)return;
+  const tip=prompt('Düzen seçin:\n1) 1×5 YATAY (5 ekran yan yana)\n2) 5×1 DİKEY (5 ekran üst üste)\n3) Özel (satır×sütun gireceksiniz)','1');
+  let rows=1,cols=5;
+  if(tip==='2'){rows=5;cols=1;}
+  else if(tip==='3'){ rows=parseInt(prompt('Satır:','2'))||1; cols=parseInt(prompt('Sütun:','2'))||1;
+    if(rows*cols<2||rows*cols>25){toast('2-25 hücre arası olmalı');return;} }
+  else if(tip!=='1'&&tip!==null){toast('Geçersiz');return;} else if(tip===null)return;
+  const bezel=parseFloat(prompt('Çerçeve payı % (TV çerçeveleri için, 0-15 · bilmiyorsanız 0):','0'))||0;
+  DB.walls.push({id:'w'+Date.now(),name:n.trim(),rows,cols,bezel:Math.min(15,Math.max(0,bezel)),cells:[],playlistId:null,rules:[],syncEpoch:Date.now()});
+  persist('walls'); rWalls(); toast('✅ Duvar oluşturuldu — hücrelere ekran atayın');
+}
+function wallDuzenle(id){
+  const w=DB.walls.find(x=>x.id===id);
+  const n=prompt('Duvar adı:',w.name); if(n===null)return; if(n.trim())w.name=n.trim();
+  const b=prompt('Çerçeve payı %:',w.bezel||0);
+  if(b!==null&&!isNaN(parseFloat(b))){ w.bezel=Math.min(15,Math.max(0,parseFloat(b))); }
+  persist('walls'); rWalls();
+}
+function wallSil(id){
+  const w=DB.walls.find(x=>x.id===id);
+  if(!confirm('"'+w.name+'" silinsin mi? Ekranlar tekli moda döner.'))return;
+  DB.screens.forEach(s=>{ if(s.wallId===id){s.wallId=null;s.wallCell=0;} });
+  DB.walls=DB.walls.filter(x=>x.id!==id);
+  persist('walls'); persist('screens'); rWalls(); toast('Silindi');
+}
+function wallHucre(wid,cell,scId){
+  const w=DB.walls.find(x=>x.id===wid);
+  w.cells=w.cells||[];
+  const eski=w.cells[cell];
+  if(eski){ const es=DB.screens.find(s=>s.id===eski); if(es){es.wallId=null;es.wallCell=0;} }
+  w.cells[cell]=scId||null;
+  if(scId){
+    const sc=DB.screens.find(s=>s.id===scId);
+    // ekran başka hücredeyse oradan çıkar
+    w.cells.forEach((c,i)=>{ if(i!==cell&&c===scId)w.cells[i]=null; });
+    DB.walls.forEach(ow=>{ if(ow.id!==wid)ow.cells=(ow.cells||[]).map(c=>c===scId?null:c); });
+    sc.wallId=wid; sc.wallCell=cell;
+  }
+  persist('walls'); persist('screens'); rWalls();
+}
+function wallPlaylist(id){
+  const w=DB.walls.find(x=>x.id===id);
+  if(!DB.playlists.length){toast('Önce playlist oluşturun');return;}
+  const sec=prompt('Playlist:\n'+DB.playlists.map((p,i)=>(i+1)+') '+p.name).join('\n')+'\n0) Kaldır','1');
+  if(sec===null)return; const n=parseInt(sec);
+  if(n===0)w.playlistId=null; else if(DB.playlists[n-1])w.playlistId=DB.playlists[n-1].id; else{toast('Geçersiz');return;}
+  w.syncEpoch=Date.now();
+  persist('walls'); rWalls();
+  if(w.playlistId)toast('✅ Atandı — görseller için "Parçaları Hazırla"yı çalıştırın');
+}
+
+/* ── KAYIPSIZ RENDER: görseli duvar düzenine göre parçalara böl ── */
+async function wallRender(id){
+  const w=DB.walls.find(x=>x.id===id);
+  const pl=DB.playlists.find(p=>p.id===w.playlistId);
+  if(!pl){toast('Önce duvara playlist atayın');return;}
+  const key=w.rows+'x'+w.cols+'@'+(w.bezel||0);
+  const imgs=pl.items.map(it=>DB.media.find(m=>m.id===it.mediaId)).filter(m=>m&&m.type==='image'&&!(m.tiles&&m.tiles[key]));
+  if(!imgs.length){toast('✅ Render gerekli görsel yok (hepsi hazır)');return;}
+  toast('⚙️ Render başlıyor: '+imgs.length+' görsel × '+(w.rows*w.cols)+' parça…');
+  let done=0;
+  for(const m of imgs){
+    try{
+      const img=await new Promise((res,rej)=>{ const i=new Image(); i.crossOrigin='anonymous'; i.onload=()=>res(i); i.onerror=rej; i.src=m.url; });
+      const rects=computeTileRects(img.naturalWidth,img.naturalHeight,w.rows,w.cols,w.bezel||0);
+      const urls=[];
+      const png=/\.png$/i.test(m.url);
+      for(const r of rects){
+        const c=document.createElement('canvas'); c.width=r.w; c.height=r.h;
+        c.getContext('2d').drawImage(img, r.x,r.y,r.w,r.h, 0,0,r.w,r.h);   // birebir piksel — kayıpsız kesim
+        const blob=await new Promise(res=>c.toBlob(res, png?'image/png':'image/jpeg', 0.95));
+        const u=await uploadBlob(blob,(png?'tile.png':'tile.jpg'));
+        urls.push(u);
+        prog(Math.round(((done+urls.length/rects.length)/imgs.length)*100));
+      }
+      m.tiles=m.tiles||{}; m.tiles[key]=urls;
+      done++;
+    }catch(e){ console.warn(e); toast('⚠️ Render hatası: '+m.name); }
+  }
+  await persist('media'); prog(100); rWalls();
+  toast('✅ Render tamam — '+done+' görsel duvara hazır (kalite: birebir piksel)');
+}
+function uploadBlob(blob, name){
+  return new Promise((res,rej)=>{
+    const fd=new FormData(); fd.append('firm',F); fd.append('file',new File([blob],name,{type:blob.type}));
+    fetch('upload.php',{method:'POST',body:fd}).then(r=>r.json()).then(j=>{ j&&j.ok?res(j.url):rej(new Error(j.error||'yükleme')); }).catch(rej);
+  });
+}
+
+/* — MEDYA — */
+function rMedya(){
+  const fr=FIRMS.find(x=>x.id===F)||{};
+  const boyut=DB.media.reduce((a,m)=>a+(m.size||0),0);
+  $('main').innerHTML=`
+  <div class="topbar"><div><h2>Medya Kütüphanesi</h2><div class="sub">${(boyut/1048576).toFixed(1)} MB / ${fr.storageGB||5} GB kullanıldı · Yüksek çözünürlük desteklenir (1 GB/dosya)</div></div>
+  <div class="row">
+    <button class="btn2" onclick="ytEkle()">▶️ YouTube</button>
+    <button class="btn2" onclick="webEkle()">🌐 Web Sayfası</button>
+    <button class="btn2" onclick="tplEkle()">🧩 Şablon</button>
+    <button class="btn" onclick="$('fileInp').click()">⬆️ Dosya Yükle</button>
+  </div></div>
+  <div class="grid g4">${DB.media.map(m=>`
+    <div class="med">
+      <div class="thumb">${m.type==='image'?`<img src="${esc(m.url)}" loading="lazy">`:m.type==='video'?'🎬':m.type==='youtube'?'▶️':m.type==='web'?'🌐':m.type==='tpl_clock'?'🕐':m.type==='tpl_ticker'?'📜':m.type==='tpl_rss'?'📰':m.type==='tpl_weather'?'🌤️':m.type==='tpl_countdown'?'⏳':m.type==='tpl_fiyat'?'🧾':m.type==='tpl_doviz'?'💱':'📢'}</div>
+      <div class="info">
+        <div class="name" title="${esc(m.name)}">${esc(m.name)}</div>
+        <div class="meta">${m.type==='image'?'Görsel'+(m.w?' · '+m.w+'×'+m.h:''):m.type==='video'?'Video':m.type==='youtube'?'YouTube':m.type==='web'?'Web':'Şablon'}${m.size?' · '+(m.size/1048576).toFixed(1)+' MB':''}${m.tiles?' · 🧱 '+Object.keys(m.tiles).length+' duvar render':''}</div>
+        <div class="row" style="margin-top:8px;">
+          ${(m.type==='tpl_duyuru')?`<button class="btn2" style="padding:5px 10px;font-size:11px;" onclick="duyuruDuzenle('${m.id}')">✎</button>`:''}
+          <button class="btn-err" style="padding:5px 10px;" onclick="medyaSil('${m.id}')">Sil</button>
+        </div>
+      </div>
+    </div>`).join('')||'<div class="card sub">Kütüphane boş — sağ üstten yükleyin.</div>'}</div>`;
+}
+$('fileInp').addEventListener('change', async e=>{
+  const fr=FIRMS.find(x=>x.id===F)||{storageGB:5};
+  let kullanilan=DB.media.reduce((a,m)=>a+(m.size||0),0);
+  for(const f of e.target.files){
+    if(kullanilan+f.size > fr.storageGB*1073741824){ toast('⚠️ Depolama limiti aşılıyor — süper adminden artırın'); break; }
+    toast('⬆️ Yükleniyor: '+f.name);
+    try{
+      const url=await uploadXHR(f);
+      const m={id:'m'+Date.now()+Math.floor(Math.random()*999),name:f.name,type:f.type.startsWith('video')?'video':'image',url,size:f.size};
+      if(m.type==='image'){ try{ const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url;}); m.w=im.naturalWidth;m.h=im.naturalHeight; }catch(_){} }
+      DB.media.push(m); kullanilan+=f.size;
+      await persist('media'); rMedya();
+      toast('✅ '+f.name+' yüklendi');
+    }catch(err){ toast('❌ '+f.name+': '+err.message); }
+  }
+  e.target.value='';
+});
+function uploadXHR(file){
+  return new Promise((res,rej)=>{
+    const xhr=new XMLHttpRequest();
+    xhr.open('POST','upload.php');
+    xhr.upload.onprogress=e=>{ if(e.lengthComputable)prog(Math.round(e.loaded/e.total*100)); };
+    xhr.onload=()=>{ prog(100); try{const j=JSON.parse(xhr.responseText); j.ok?res(j.url):rej(new Error(j.error||'sunucu'));}catch(e){rej(new Error('yanıt'));} };
+    xhr.onerror=()=>rej(new Error('bağlantı'));
+    const fd=new FormData(); fd.append('firm',F); fd.append('file',file);
+    xhr.send(fd);
+  });
+}
+function ytEkle(){
+  const u=prompt('YouTube video linki:'); if(!u)return;
+  const m=u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{6,20})/);
+  if(!m){toast('Link anlaşılamadı');return;}
+  const name=prompt('Görünen ad:','YouTube Video')||'YouTube Video';
+  DB.media.push({id:'m'+Date.now(),name,type:'youtube',ytId:m[1]});
+  persist('media'); rMedya(); toast('✅ Eklendi');
+}
+function webEkle(){
+  const u=prompt('Web sayfası adresi (https://…):'); if(!u)return;
+  if(!/^https?:\/\//.test(u)){toast('http:// veya https:// ile başlamalı');return;}
+  const name=prompt('Görünen ad:','Web Sayfası')||'Web Sayfası';
+  DB.media.push({id:'m'+Date.now(),name,type:'web',url:u});
+  persist('media'); rMedya(); toast('✅ Eklendi — not: bazı siteler iframe içinde açılmayı engeller');
+}
+function tplEkle(){
+  const t=prompt('Şablon seçin:\n1) 🕐 Saat & Tarih\n2) 📢 Duyuru Metni','1');
+  if(t==='1'){
+    DB.media.push({id:'m'+Date.now(),name:'Saat & Tarih',type:'tpl_clock',bg:'#0B1020',color:'#FFFFFF'});
+  }else if(t==='2'){
+    const text=prompt('Duyuru metni:','Hoş geldiniz!'); if(!text)return;
+    DB.media.push({id:'m'+Date.now(),name:'Duyuru: '+text.slice(0,24),type:'tpl_duyuru',text,bg:'#5B7CFF',color:'#FFFFFF'});
+  }else return;
+  persist('media'); rMedya(); toast('✅ Şablon eklendi');
+}
+function duyuruDuzenle(id){
+  const m=DB.media.find(x=>x.id===id);
+  const t=prompt('Duyuru metni:',m.text); if(t===null)return;
+  m.text=t; m.name='Duyuru: '+t.slice(0,24);
+  const bg=prompt('Arkaplan rengi (hex):',m.bg); if(bg)m.bg=bg;
+  const c=prompt('Yazı rengi (hex):',m.color); if(c)m.color=c;
+  persist('media'); rMedya();
+}
+function medyaSil(id){
+  const kullaniliyor=DB.playlists.some(p=>p.items.some(i=>i.mediaId===id));
+  if(kullaniliyor&&!confirm('Bu medya bir playlistte kullanılıyor — yine de silinsin mi?'))return;
+  DB.playlists.forEach(p=>p.items=p.items.filter(i=>i.mediaId!==id));
+  DB.media=DB.media.filter(m=>m.id!==id);
+  persist('media'); persist('playlists'); rMedya(); toast('Silindi');
+}
+
+/* — PLAYLIST — */
+function rPlaylist(){
+  $('main').innerHTML=`
+  <div class="topbar"><div><h2>Playlistler</h2><div class="sub">İçerik sıraları — ekranlara ve duvarlara atanır, döngüyle oynar</div></div>
+  <button class="btn" onclick="plEkle()">+ Yeni Playlist</button></div>
+  <div class="grid g3">${DB.playlists.map(p=>`
+    <div class="card">
+      <div class="row spread"><b>🎞️ ${esc(p.name)}</b><span class="sub">${p.items.length} içerik · ${p.items.reduce((a,i)=>a+(i.duration||10),0)} sn döngü</span></div>
+      <div style="margin:10px 0;display:flex;flex-direction:column;gap:6px;">
+        ${p.items.map((it,i)=>{
+          const m=DB.media.find(x=>x.id===it.mediaId);
+          return `<div class="row spread" style="background:var(--bg);border-radius:8px;padding:7px 10px;">
+            <span style="font-size:12.5px;">${i+1}. ${m?esc(m.name):'❓ silinmiş'} <span class="sub">(${it.duration||10} sn)</span></span>
+            <span style="white-space:nowrap;">
+              <button class="btn2" style="padding:3px 8px;" onclick="plTasi('${p.id}',${i},-1)">↑</button>
+              <button class="btn2" style="padding:3px 8px;" onclick="plTasi('${p.id}',${i},1)">↓</button>
+              <button class="btn2" style="padding:3px 8px;" onclick="plSure('${p.id}',${i})">⏱</button>
+              <button class="btn-err" style="padding:3px 8px;" onclick="plCikar('${p.id}',${i})">✕</button>
+            </span></div>`;
+        }).join('')||'<div class="sub">boş</div>'}
+      </div>
+      <div class="row">
+        <button class="btn2" onclick="plIcerik('${p.id}')">+ İçerik Ekle</button>
+        <button class="btn2" onclick="plAd('${p.id}')">✎</button>
+        <button class="btn-err" onclick="plSil('${p.id}')">Sil</button>
+      </div>
+    </div>`).join('')||'<div class="card sub">Henüz playlist yok.</div>'}</div>`;
+}
+function plEkle(){ const n=prompt('Playlist adı:','Ana Yayın'); if(!n)return; DB.playlists.push({id:'p'+Date.now(),name:n.trim(),items:[]}); persist('playlists'); rPlaylist(); }
+function plAd(id){ const p=DB.playlists.find(x=>x.id===id); const n=prompt('Ad:',p.name); if(n&&n.trim()){p.name=n.trim();persist('playlists');rPlaylist();} }
+function plSil(id){
+  const p=DB.playlists.find(x=>x.id===id);
+  if(!confirm('"'+p.name+'" silinsin mi?'))return;
+  DB.screens.forEach(s=>{if(s.playlistId===id)s.playlistId=null;});
+  DB.walls.forEach(w=>{if(w.playlistId===id)w.playlistId=null;});
+  DB.playlists=DB.playlists.filter(x=>x.id!==id);
+  persist('playlists');persist('screens');persist('walls'); rPlaylist();
+}
+function plIcerik(id){
+  const p=DB.playlists.find(x=>x.id===id);
+  if(!DB.media.length){toast('Önce medya ekleyin');return;}
+  const sec=prompt('İçerik seçin:\n'+DB.media.map((m,i)=>(i+1)+') '+m.name).join('\n'),'1');
+  if(sec===null)return;
+  const m=DB.media[parseInt(sec)-1]; if(!m){toast('Geçersiz');return;}
+  const d=parseInt(prompt('Kaç saniye gösterilsin?', m.type==='video'?'30':'10'))||10;
+  p.items.push({mediaId:m.id,duration:Math.max(3,d)});
+  persist('playlists'); rPlaylist(); toast('✅ Eklendi — duvar kullanıyorsa "Parçaları Hazırla"yı unutmayın');
+}
+function plTasi(id,i,d){ const p=DB.playlists.find(x=>x.id===id); const j=i+d; if(j<0||j>=p.items.length)return; [p.items[i],p.items[j]]=[p.items[j],p.items[i]]; persist('playlists'); rPlaylist(); }
+function plSure(id,i){ const p=DB.playlists.find(x=>x.id===id); const d=parseInt(prompt('Süre (sn):',p.items[i].duration||10)); if(d>=3){p.items[i].duration=d;persist('playlists');rPlaylist();} }
+function plCikar(id,i){ const p=DB.playlists.find(x=>x.id===id); p.items.splice(i,1); persist('playlists'); rPlaylist(); }
+
+/* ══════════ BAŞLAT ══════════ */
+(async function init(){
+  await loadGlobal();
+  fillFirmSelect();
+  $('boot').style.display='none';
+  $('login').style.display='flex';
+  $('loginBtn').addEventListener('click', tryLogin);
+  $('loginPass').addEventListener('keydown', e=>{ if(e.key==='Enter')tryLogin(); });
+  $('loginUser').focus();
+})();
+</script>
+
+<div id="mOv"></div>
+<script>
+/* ═══ FAZ 1: Modal sistemi — prompt() akışlarının yerini alır ═══ */
+function mClose(){ const o=$('mOv'); o.style.display='none'; o.innerHTML=''; }
+function mField(f){
+  const v=f.value!==undefined&&f.value!==null?f.value:'';
+  if(f.type==='select')
+    return `<div class="field"><label>${esc(f.label)}</label><select id="mf_${f.k}" ${f.onchange?`onchange="${f.onchange}"`:''}>${f.options.map(o=>`<option value="${esc(o.v)}" ${String(o.v)===String(v)?'selected':''}>${esc(o.l)}</option>`).join('')}</select></div>`;
+  if(f.type==='days')
+    return `<div class="field"><label>${esc(f.label)}</label><div class="daygrid">${['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].map((g,i)=>`<label><input type="checkbox" class="mf_${f.k}" value="${i+1}" ${(v||[]).includes(i+1)?'checked':''}>${g}</label>`).join('')}</div></div>`;
+  if(f.type==='textarea')
+    return `<div class="field"><label>${esc(f.label)}</label><textarea id="mf_${f.k}" rows="3">${esc(v)}</textarea></div>`;
+  return `<div class="field"><label>${esc(f.label)}</label><input id="mf_${f.k}" type="${f.type||'text'}" value="${esc(v)}" placeholder="${esc(f.ph||'')}" ${f.type==='number'?'min="0" step="any"':''}></div>`;
+}
+function mForm(title, fields, okText){
+  return new Promise(res=>{
+    const o=$('mOv');
+    o.innerHTML=`<div class="modal"><div class="mh">${esc(title)}</div><div class="mb" id="mBody">${fields.map(mField).join('')}</div>
+      <div class="mf"><button class="btn2" id="mCancel">Vazgeç</button><button class="btn" id="mOk">${esc(okText||'Kaydet')}</button></div></div>`;
+    o.style.display='flex';
+    const done=val=>{ mClose(); res(val); };
+    $('mCancel').onclick=()=>done(null);
+    o.onclick=e=>{ if(e.target===o) done(null); };
+    $('mOk').onclick=()=>{
+      const out={};
+      for(const f of fields){
+        if(f.type==='days'){ out[f.k]=[...document.querySelectorAll('.mf_'+f.k+':checked')].map(x=>parseInt(x.value)); }
+        else{ const el=$('mf_'+f.k); out[f.k]=f.type==='number'?parseFloat(el.value):el.value; }
+      }
+      done(out);
+    };
+    const first=o.querySelector('input,select,textarea'); if(first)first.focus();
+  });
+}
+function mConfirm(msg, okText){
+  return new Promise(res=>{
+    const o=$('mOv');
+    o.innerHTML=`<div class="modal"><div class="mh">Emin misiniz?</div><div class="mb sub" style="font-size:13.5px;line-height:1.6;">${esc(msg)}</div>
+      <div class="mf"><button class="btn2" id="mCancel">Vazgeç</button><button class="btn" style="background:var(--err);" id="mOk">${esc(okText||'Evet, Sil')}</button></div></div>`;
+    o.style.display='flex';
+    $('mCancel').onclick=()=>{mClose();res(false);};
+    o.onclick=e=>{ if(e.target===o){mClose();res(false);} };
+    $('mOk').onclick=()=>{mClose();res(true);};
+  });
+}
+const plOpts=(bos)=>[...(bos?[{v:'',l:'— kaldır / atama yok —'}]:[]), ...DB.playlists.map(p=>({v:p.id,l:p.name}))];
+
+/* ── Süper admin ── */
+async function saSifre(){
+  const r=await mForm('Süper Admin Şifresi',[{k:'e',label:'Mevcut şifre',type:'password'},{k:'y',label:'Yeni şifre (min 6)',type:'password'}]);
+  if(!r)return;
+  if(!checkPass(SADMIN,r.e)){toast('Mevcut şifre hatalı');return;}
+  if(!r.y||r.y.length<6){toast('Yeni şifre en az 6 karakter olmalı');return;}
+  SADMIN.password_sha=sha256(r.y); delete SADMIN.password; pGlobal('admin'); toast('✅ Şifre güncellendi');
+}
+async function firmaEkle(){
+  const r=await mForm('Yeni Firma',[{k:'n',label:'Firma adı',ph:'Örn: Kafe Zinciri AŞ'},{k:'e',label:'Ekran limiti',type:'number',value:10},{k:'g',label:'Depolama limiti (GB)',type:'number',value:5}],'Firma Oluştur');
+  if(!r||!r.n.trim())return;
+  FIRMS.push({id:'f'+Date.now(),name:r.n.trim(),active:true,maxScreens:r.e>0?Math.round(r.e):10,storageGB:r.g>0?r.g:5});
+  pGlobal('firms'); fillFirmSelect(); renderSA(); toast('✅ Firma eklendi · Giriş: yonetici / 1234');
+}
+async function firmaDuzenle(id){
+  const f=FIRMS.find(x=>x.id===id); if(!f)return;
+  const r=await mForm('Firma Düzenle: '+f.name,[{k:'n',label:'Firma adı',value:f.name},{k:'e',label:'Ekran limiti',type:'number',value:f.maxScreens},{k:'g',label:'Depolama (GB)',type:'number',value:f.storageGB}]);
+  if(!r)return;
+  if(r.n.trim())f.name=r.n.trim(); if(r.e>0)f.maxScreens=Math.round(r.e); if(r.g>0)f.storageGB=r.g;
+  pGlobal('firms'); fillFirmSelect(); renderSA(); toast('✅ Güncellendi');
+}
+async function firmaSil(id){
+  if(FIRMS.length===1){toast('Son firma silinemez');return;}
+  const f=FIRMS.find(x=>x.id===id);
+  if(!await mConfirm('"'+f.name+'" firması silinecek. Sunucudaki medya dosyaları silinmez ama panel erişimi kalkar.'))return;
+  FIRMS=FIRMS.filter(x=>x.id!==id); pGlobal('firms'); fillFirmSelect(); renderSA(); toast('Silindi');
+}
+/* ── Firma paneli ── */
+async function sifreDegistir(){
+  const u=DB.users.find(x=>x.username===currentUser.username)||DB.users[0];
+  const r=await mForm('Şifre Değiştir',[{k:'e',label:'Mevcut şifre',type:'password'},{k:'y',label:'Yeni şifre (min 4)',type:'password'}]);
+  if(!r)return;
+  if(!checkPass(u,r.e)){toast('Mevcut şifre hatalı');return;}
+  if(!r.y||r.y.length<4){toast('Yeni şifre çok kısa');return;}
+  u.password_sha=sha256(r.y); delete u.password; persist('users'); toast('✅ Şifre güncellendi');
+}
+async function ekranEkle(){
+  const fr=FIRMS.find(x=>x.id===F);
+  if(fr&&DB.screens.length>=fr.maxScreens){toast('Ekran limiti doldu ('+fr.maxScreens+') — süper adminden artırın');return;}
+  const r=await mForm('Ekran Ekle',[{k:'kod',label:"TV ekranındaki 6 haneli kod",ph:'Örn: A3K7P2'},{k:'ad',label:'Ekran adı',value:'Ekran '+(DB.screens.length+1)}],'Eşleştir');
+  if(!r)return;
+  const kod=(r.kod||'').replace(/\s/g,'').toUpperCase();
+  if(kod.length!==6){toast('Kod 6 haneli olmalı');return;}
+  let pair=null;
+  try{ pair=JSON.parse((await window.storage.get('ds:pair:'+kod)).value); }catch(e){}
+  if(!pair){
+    if(window.storage.__server===false){ toast('⚠️ Panel sunucuya bağlı değil! Paneli http://localhost:8080 adresinden açın (dosyadan değil)'); return; }
+    toast('Kod sunucuda yok — TV penceresi de http:// adresiyle açılmış olmalı (file:// olmaz) ve TV ile panel AYNI sunucuyu kullanmalı. TV\'de kodun altındaki "Sunucu:" satırına bakın.');
+    return;
+  }
+  if(pair.assigned){toast('Bu kod zaten kullanılmış');return;}
+  const name=(r.ad||'').trim()||('Ekran '+(DB.screens.length+1));
+  const sc={id:'sc'+Date.now(),name,playlistId:null,wallId:null,wallCell:0,rules:[],anchor:Date.now(),fit:'contain'};
+  DB.screens.push(sc); await persist('screens');
+  pair.assigned={firm:F,screenId:sc.id};
+  await window.storage.set('ds:pair:'+kod, JSON.stringify(pair));
+  toast('✅ Ekran eşleşti: '+name+' — TV birkaç saniyede bağlanır');
+  rEkranlar();
+}
+async function ekranAd(id){
+  const s=DB.screens.find(x=>x.id===id);
+  const r=await mForm('Ekran Adı',[{k:'n',label:'Ad',value:s.name}]);
+  if(r&&r.n.trim()){s.name=r.n.trim();persist('screens');rEkranlar();}
+}
+async function ekranSil(id){
+  const s=DB.screens.find(x=>x.id===id);
+  if(!await mConfirm('"'+s.name+'" silinecek. TV eşleştirme ekranına döner.'))return;
+  DB.walls.forEach(w=>{ w.cells=(w.cells||[]).map(c=>c===id?null:c); });
+  DB.screens=DB.screens.filter(x=>x.id!==id);
+  persist('screens'); persist('walls'); rEkranlar(); toast('Silindi');
+}
+async function ekranPlaylist(id){
+  const s=DB.screens.find(x=>x.id===id);
+  if(!DB.playlists.length){toast('Önce bir playlist oluşturun');return;}
+  const r=await mForm('Playlist Ata: '+s.name,[{k:'p',label:'Playlist',type:'select',options:plOpts(true),value:s.playlistId||''}],'Ata');
+  if(!r)return;
+  s.playlistId=r.p||null;
+  persist('screens'); rEkranlar(); toast(r.p?'✅ Atandı':'Kaldırıldı');
+}
+async function wallEkle(){
+  const r=await mForm('Yeni Video Wall',[
+    {k:'n',label:'Duvar adı',value:'Video Wall '+(DB.walls.length+1)},
+    {k:'d',label:'Düzen',type:'select',options:[{v:'1x5',l:'1×5 YATAY — 5 ekran yan yana'},{v:'5x1',l:'5×1 DİKEY — 5 ekran üst üste'},{v:'1x3',l:'1×3 YATAY'},{v:'3x1',l:'3×1 DİKEY'},{v:'2x2',l:'2×2 IZGARA'},{v:'ozel',l:'Özel (aşağıya girin)'}]},
+    {k:'rows',label:'Özel: satır sayısı',type:'number',value:1},
+    {k:'cols',label:'Özel: sütun sayısı',type:'number',value:5},
+    {k:'b',label:'Çerçeve payı % (TV çerçeveleri için · bilmiyorsanız 0)',type:'number',value:0}
+  ],'Duvar Oluştur');
+  if(!r||!r.n.trim())return;
+  let rows=1,cols=5;
+  if(r.d==='ozel'){ rows=Math.round(r.rows)||1; cols=Math.round(r.cols)||1; }
+  else { [rows,cols]=r.d.split('x').map(Number); }
+  if(rows*cols<2||rows*cols>25){toast('2-25 hücre arası olmalı');return;}
+  DB.walls.push({id:'w'+Date.now(),name:r.n.trim(),rows,cols,bezel:Math.min(15,Math.max(0,r.b||0)),cells:[],playlistId:null,rules:[],syncEpoch:Date.now()});
+  persist('walls'); rWalls(); toast('✅ Duvar oluşturuldu — hücrelere ekran atayın');
+}
+async function wallDuzenle(id){
+  const w=DB.walls.find(x=>x.id===id);
+  const r=await mForm('Duvar Düzenle',[{k:'n',label:'Duvar adı',value:w.name},{k:'b',label:'Çerçeve payı %',type:'number',value:w.bezel||0}]);
+  if(!r)return;
+  if(r.n.trim())w.name=r.n.trim();
+  if(!isNaN(r.b))w.bezel=Math.min(15,Math.max(0,r.b));
+  persist('walls'); rWalls();
+}
+async function wallSil(id){
+  const w=DB.walls.find(x=>x.id===id);
+  if(!await mConfirm('"'+w.name+'" duvarı silinecek. Ekranlar tekli moda döner.'))return;
+  DB.screens.forEach(s=>{ if(s.wallId===id){s.wallId=null;s.wallCell=0;} });
+  DB.walls=DB.walls.filter(x=>x.id!==id);
+  persist('walls'); persist('screens'); rWalls(); toast('Silindi');
+}
+async function wallPlaylist(id){
+  const w=DB.walls.find(x=>x.id===id);
+  if(!DB.playlists.length){toast('Önce playlist oluşturun');return;}
+  const r=await mForm('Duvara Playlist Ata',[{k:'p',label:'Playlist',type:'select',options:plOpts(true),value:w.playlistId||''}],'Ata');
+  if(!r)return;
+  w.playlistId=r.p||null; w.syncEpoch=Date.now();
+  persist('walls'); rWalls();
+  if(w.playlistId)toast('✅ Atandı — görseller için "Parçaları Hazırla"yı çalıştırın');
+}
+/* ── Zamanlama: kural yöneticisi modalı ── */
+function zamanlama(id, tur){
+  const o=(tur==='walls'?DB.walls:DB.screens).find(x=>x.id===id);
+  o.rules=o.rules||[];
+  const G=['','Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+  const ov=$('mOv');
+  const draw=()=>{
+    ov.innerHTML=`<div class="modal"><div class="mh">⏰ Zamanlama — ${esc(o.name)}</div>
+    <div class="mb">
+      <div class="sub" style="margin-bottom:10px;">Kurala uyan saatlerde o playlist, kalan saatlerde varsayılan playlist oynar.</div>
+      <div id="mRules">${o.rules.map((r,i)=>`<div class="mrule"><span>${r.days.map(d=>G[d]).join(', ')} · ${r.start}–${r.end} → <b>${esc((DB.playlists.find(p=>p.id===r.playlistId)||{}).name||'?')}</b></span><button class="btn-err" style="padding:3px 9px;" onclick="zrSil(${i})">✕</button></div>`).join('')||'<div class="sub">Henüz kural yok.</div>'}</div>
+      <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">
+      <b style="font-size:13px;">Kural Ekle</b>
+      ${mField({k:'days',label:'Günler',type:'days',value:[1,2,3,4,5]})}
+      <div class="mrow2">${mField({k:'st',label:'Başlangıç',type:'time',value:'08:00'})}${mField({k:'en',label:'Bitiş',type:'time',value:'18:00'})}</div>
+      ${DB.playlists.length?mField({k:'pl',label:'Playlist',type:'select',options:plOpts(false)}):'<div class="sub">⚠️ Kural için önce playlist oluşturun.</div>'}
+      ${DB.playlists.length?'<button class="btn2" style="margin-top:4px;" onclick="zrEkle()">+ Kuralı Ekle</button>':''}
+    </div>
+    <div class="mf"><button class="btn" onclick="mClose()">Tamam</button></div></div>`;
+    ov.style.display='flex';
+  };
+  window.zrSil=i=>{ o.rules.splice(i,1); persist(tur); draw(); render(); };
+  window.zrEkle=()=>{
+    const days=[...document.querySelectorAll('.mf_days:checked')].map(x=>parseInt(x.value));
+    const st=$('mf_st').value, en=$('mf_en').value, pl=$('mf_pl')?$('mf_pl').value:null;
+    if(!days.length){toast('En az bir gün seçin');return;}
+    if(!/^\d{2}:\d{2}$/.test(st)||!/^\d{2}:\d{2}$/.test(en)||st>=en){toast('Saat aralığı geçersiz');return;}
+    if(!pl){toast('Playlist seçin');return;}
+    o.rules.push({days,start:st,end:en,playlistId:pl});
+    persist(tur); draw(); render(); toast('✅ Kural eklendi');
+  };
+  draw();
+}
+/* ── Medya ── */
+async function ytEkle(){
+  const r=await mForm('YouTube Ekle',[{k:'u',label:'Video linki',ph:'https://youtube.com/watch?v=…'},{k:'n',label:'Görünen ad',value:'YouTube Video'}],'Ekle');
+  if(!r)return;
+  const m=(r.u||'').match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{6,20})/);
+  if(!m){toast('Link anlaşılamadı — youtube.com/watch?v=… biçiminde olmalı');return;}
+  DB.media.push({id:'m'+Date.now(),name:(r.n||'YouTube Video').trim(),type:'youtube',ytId:m[1]});
+  persist('media'); rMedya(); toast('✅ Eklendi');
+}
+async function webEkle(){
+  const r=await mForm('Web Sayfası Ekle',[{k:'u',label:'Adres',ph:'https://…'},{k:'n',label:'Görünen ad',value:'Web Sayfası'}],'Ekle');
+  if(!r)return;
+  if(!/^https?:\/\//.test(r.u||'')){toast('Adres http:// veya https:// ile başlamalı');return;}
+  DB.media.push({id:'m'+Date.now(),name:(r.n||'Web Sayfası').trim(),type:'web',url:r.u});
+  persist('media'); rMedya(); toast('✅ Eklendi — not: bazı siteler iframe içinde açılmayı engeller');
+}
+async function tplEkle(){
+  const r=await mForm('Şablon Ekle',[
+    {k:'t',label:'Şablon türü',type:'select',options:[{v:'clock',l:'🕐 Saat & Tarih'},{v:'duyuru',l:'📢 Duyuru Metni'}]},
+    {k:'text',label:'Duyuru metni (yalnızca duyuru için)',type:'textarea',value:'Hoş geldiniz!'},
+    {k:'bg',label:'Arkaplan rengi',type:'color',value:'#5B7CFF'},
+    {k:'c',label:'Yazı rengi',type:'color',value:'#FFFFFF'}
+  ],'Ekle');
+  if(!r)return;
+  if(r.t==='clock') DB.media.push({id:'m'+Date.now(),name:'Saat & Tarih',type:'tpl_clock',bg:r.bg==='#5B7CFF'?'#0B1020':r.bg,color:r.c});
+  else{
+    if(!(r.text||'').trim()){toast('Duyuru metni boş olamaz');return;}
+    DB.media.push({id:'m'+Date.now(),name:'Duyuru: '+r.text.slice(0,24),type:'tpl_duyuru',text:r.text,bg:r.bg,color:r.c});
+  }
+  persist('media'); rMedya(); toast('✅ Şablon eklendi');
+}
+async function duyuruDuzenle(id){
+  const m=DB.media.find(x=>x.id===id);
+  const r=await mForm('Duyuru Düzenle',[{k:'text',label:'Metin',type:'textarea',value:m.text},{k:'bg',label:'Arkaplan',type:'color',value:m.bg},{k:'c',label:'Yazı rengi',type:'color',value:m.color}]);
+  if(!r)return;
+  if((r.text||'').trim()){m.text=r.text;m.name='Duyuru: '+r.text.slice(0,24);}
+  m.bg=r.bg; m.color=r.c;
+  persist('media'); rMedya();
+}
+async function medyaSil(id){
+  const kullaniliyor=DB.playlists.some(p=>p.items.some(i=>i.mediaId===id));
+  const m=DB.media.find(x=>x.id===id);
+  if(!await mConfirm('"'+m.name+'" silinecek.'+(kullaniliyor?' Bu medya bir playlistte KULLANILIYOR — playlistlerden de çıkarılacak.':'')))return;
+  DB.playlists.forEach(p=>p.items=p.items.filter(i=>i.mediaId!==id));
+  DB.media=DB.media.filter(x=>x.id!==id);
+  persist('media'); persist('playlists'); rMedya(); toast('Silindi');
+}
+/* ── Playlist ── */
+async function plEkle(){
+  const r=await mForm('Yeni Playlist',[{k:'n',label:'Playlist adı',value:'Ana Yayın'}],'Oluştur');
+  if(!r||!r.n.trim())return;
+  DB.playlists.push({id:'p'+Date.now(),name:r.n.trim(),items:[]}); persist('playlists'); rPlaylist();
+}
+async function plAd(id){
+  const p=DB.playlists.find(x=>x.id===id);
+  const r=await mForm('Playlist Adı',[{k:'n',label:'Ad',value:p.name}]);
+  if(r&&r.n.trim()){p.name=r.n.trim();persist('playlists');rPlaylist();}
+}
+async function plSil(id){
+  const p=DB.playlists.find(x=>x.id===id);
+  if(!await mConfirm('"'+p.name+'" playlisti silinecek. Atandığı ekranlar boşa düşer.'))return;
+  DB.screens.forEach(s=>{if(s.playlistId===id)s.playlistId=null;});
+  DB.walls.forEach(w=>{if(w.playlistId===id)w.playlistId=null;});
+  DB.playlists=DB.playlists.filter(x=>x.id!==id);
+  persist('playlists');persist('screens');persist('walls'); rPlaylist();
+}
+async function plIcerik(id){
+  const p=DB.playlists.find(x=>x.id===id);
+  if(!DB.media.length){toast('Önce medya ekleyin');return;}
+  const ico={image:'🖼️',video:'🎬',youtube:'▶️',web:'🌐',tpl_clock:'🕐',tpl_duyuru:'📢'};
+  const r=await mForm('İçerik Ekle → '+p.name,[
+    {k:'m',label:'İçerik',type:'select',options:DB.media.map(m=>({v:m.id,l:(ico[m.type]||'')+' '+m.name}))},
+    {k:'d',label:'Gösterim süresi (saniye)',type:'number',value:10}
+  ],'Ekle');
+  if(!r)return;
+  const m=DB.media.find(x=>x.id===r.m); if(!m){toast('Geçersiz');return;}
+  p.items.push({mediaId:m.id,duration:Math.max(3,Math.round(r.d)||10)});
+  persist('playlists'); rPlaylist(); toast('✅ Eklendi — duvar kullanıyorsa "Parçaları Hazırla"yı unutmayın');
+}
+async function plSure(id,i){
+  const p=DB.playlists.find(x=>x.id===id);
+  const r=await mForm('Gösterim Süresi',[{k:'d',label:'Süre (saniye, min 3)',type:'number',value:p.items[i].duration||10}]);
+  if(r&&r.d>=3){p.items[i].duration=Math.round(r.d);persist('playlists');rPlaylist();}
+}
+</script>
+
+<script>
+/* ═══ FAZ 2: Yerleşim (bölge) sistemi + kayan yazı ═══ */
+const LAYOUT_META = {
+  tam:    {ad:'Tam Ekran',      ic:'🖥️', bolgeler:['main']},
+  yan:    {ad:'Video + Yan Bant',ic:'◫',  bolgeler:['main','side']},
+  lbar:   {ad:'L-Bar',          ic:'◰',  bolgeler:['main','side','bottom']},
+  altbant:{ad:'Alt Kayan Yazı', ic:'▬',  bolgeler:['main','bottom']}
+};
+const BOLGE_AD = {main:'Ana bölge', side:'Yan bant (sağ %25)', bottom:'Alt bant'};
+
+/* Ekran tablosu: yerleşim sütunlu yeni sürüm */
+function rEkranlar(){
+  $('main').innerHTML=`
+  <div class="topbar"><div><h2>Ekranlar</h2><div class="sub">TV'lerinizi eşleştirin, yerleşim ve playlist atayın, zamanlayın</div></div>
+  <button class="btn" onclick="ekranEkle()">+ Ekran Ekle (TV kodu)</button></div>
+  <div class="card" style="padding:0;overflow:auto;">
+  <table><tr><th>Durum</th><th>Ad</th><th>Çözünürlük</th><th>Video Wall</th><th>Yerleşim & Yayın</th><th>Zamanlama</th><th style="text-align:right;">İşlem</th></tr>
+  ${DB.screens.map(s=>{
+    const w=DB.walls.find(x=>x.id===s.wallId);
+    const lt=LAYOUT_META[s.layoutType||'tam'];
+    const anaPl=DB.playlists.find(p=>p.id===((s.regionPl&&s.regionPl.main)||s.playlistId));
+    const pg=pingCache[s.id];
+    return `<tr>
+      <td><span class="tag ${online(s)?'tag-on':'tag-off'}">${online(s)?'● ONLINE':'○ OFFLINE'}</span></td>
+      <td><b>${esc(s.name)}</b></td>
+      <td class="sub">${pg?pg.w+'×'+pg.h:'—'}</td>
+      <td>${w?'<span class="tag tag-t">🧱 '+esc(w.name)+' · P'+((s.wallCell||0)+1)+'</span>':'<span class="sub">—</span>'}</td>
+      <td>${w?'<span class="sub">duvardan yayın</span>':`<span class="tag tag-t">${lt.ic} ${lt.ad}</span> ${anaPl?'<span class="sub">· '+esc(anaPl.name)+'</span>':'<span class="sub">· playlist yok</span>'}`}</td>
+      <td class="sub">${(s.rules||[]).length? (s.rules.length+' kural'):'—'}</td>
+      <td style="text-align:right;white-space:nowrap;">
+        ${!w?`<button class="btn2" onclick="yerlesim('${s.id}')">◫ Yerleşim</button>
+        <button class="btn2" onclick="zamanlama('${s.id}','screens')">⏰</button>`:''}
+        <button class="btn2" onclick="ekranAd('${s.id}')">✎</button>
+        <button class="btn-err" onclick="ekranSil('${s.id}')">Sil</button>
+      </td></tr>`;
+  }).join('')||'<tr><td colspan="7" style="text-align:center;color:var(--ink2);padding:30px;">Henüz ekran yok. TV\'de player.html açıp "+ Ekran Ekle" ile kodu girin.</td></tr>'}
+  </table></div>
+  <div class="sub" style="margin-top:12px;">💡 TV adresi: <b>http://${location.host}/player.html</b> · Sıfırlama: <b>player.html?reset=1</b> · Yerleşimle ekranı bölgelere ayırıp her bölgeye ayrı yayın verebilirsiniz</div>`;
+}
+
+/* Yerleşim editörü — Xibo'nun layout/region mantığı */
+async function yerlesim(id){
+  const s=DB.screens.find(x=>x.id===id);
+  if(!DB.playlists.length){toast('Önce en az bir playlist oluşturun');return;}
+  const cur=s.layoutType||'tam';
+  const rp=s.regionPl||{main:s.playlistId||''};
+  const onizle={tam:'<div style="background:var(--acc);border-radius:3px;grid-area:1/1/3/3;"></div>',
+    yan:'<div style="background:var(--acc);border-radius:3px;grid-area:1/1/3/2;"></div><div style="background:var(--acc-soft2);border-radius:3px;grid-area:1/2/3/3;"></div>',
+    lbar:'<div style="background:var(--acc);border-radius:3px;"></div><div style="background:var(--acc-soft2);border-radius:3px;grid-area:1/2/3/3;"></div><div style="background:var(--warn);border-radius:3px;opacity:.7;"></div>',
+    altbant:'<div style="background:var(--acc);border-radius:3px;grid-area:1/1/2/3;"></div><div style="background:var(--warn);border-radius:3px;opacity:.7;grid-area:2/1/3/3;height:12px;align-self:end;"></div>'};
+  const secHtml=k=>`<div class="field"><label>${BOLGE_AD[k]}</label><select id="mf_pl_${k}"><option value="">— boş —</option>${DB.playlists.map(p=>`<option value="${p.id}" ${rp[k]===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>`;
+  const ov=$('mOv');
+  const draw=(lt)=>{
+    ov.innerHTML=`<div class="modal"><div class="mh">◫ Yerleşim — ${esc(s.name)}</div><div class="mb">
+    <div class="field"><label>Yerleşim şablonu</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      ${Object.entries(LAYOUT_META).map(([k,m])=>`
+        <div onclick="ylSec('${k}')" style="border:2px solid ${k===lt?'var(--acc)':'var(--border)'};border-radius:10px;padding:10px;cursor:pointer;${k===lt?'background:var(--acc-soft);':''}">
+          <div style="display:grid;grid-template-columns:3fr 1fr;grid-template-rows:1fr 1fr;gap:3px;height:52px;margin-bottom:6px;">${onizle[k]}</div>
+          <div style="font-size:12px;font-weight:700;text-align:center;">${m.ic} ${m.ad}</div>
+        </div>`).join('')}
+      </div></div>
+    ${LAYOUT_META[lt].bolgeler.map(secHtml).join('')}
+    <div class="sub">Ana bölgede zamanlama kuralları da geçerlidir; yan/alt bantlar sabit oynar. Kayan yazı için: Medya → Şablon → Kayan Yazı ekleyip alt bandın playlistine koyun.</div>
+    </div>
+    <div class="mf"><button class="btn2" onclick="mClose()">Vazgeç</button><button class="btn" onclick="ylKaydet('${id}','${lt}')">Kaydet</button></div></div>`;
+    ov.style.display='flex';
+  };
+  window.ylSec=k=>{ // seçim değişince mevcut seçimleri koru
+    LAYOUT_META[cur].bolgeler.forEach(b=>{const el=$('mf_pl_'+b); if(el)rp[b]=el.value;});
+    draw(k);
+  };
+  window.ylKaydet=(sid,lt)=>{
+    const sc=DB.screens.find(x=>x.id===sid);
+    const out={};
+    LAYOUT_META[lt].bolgeler.forEach(b=>{ out[b]=$('mf_pl_'+b).value||null; });
+    sc.layoutType=lt; sc.regionPl=out; sc.playlistId=out.main||null;
+    persist('screens'); mClose(); rEkranlar(); toast('✅ Yerleşim kaydedildi — TV ~10 sn içinde geçer');
+  };
+  draw(cur);
+}
+
+/* Şablon modalı: kayan yazı eklendi */
+async function tplEkle(){
+  const r=await mForm('Şablon Ekle',[
+    {k:'t',label:'Şablon türü',type:'select',options:[{v:'clock',l:'🕐 Saat & Tarih'},{v:'duyuru',l:'📢 Duyuru Metni'},{v:'ticker',l:'📜 Kayan Yazı (alt bant için ideal)'}]},
+    {k:'text',label:'Metin (duyuru / kayan yazı)',type:'textarea',value:'Hoş geldiniz!'},
+    {k:'hiz',label:'Kayan yazı hızı',type:'select',options:[{v:'yavas',l:'Yavaş'},{v:'normal',l:'Normal'},{v:'hizli',l:'Hızlı'}],value:'normal'},
+    {k:'bg',label:'Arkaplan rengi',type:'color',value:'#5B7CFF'},
+    {k:'c',label:'Yazı rengi',type:'color',value:'#FFFFFF'}
+  ],'Ekle');
+  if(!r)return;
+  if(r.t==='clock') DB.media.push({id:'m'+Date.now(),name:'Saat & Tarih',type:'tpl_clock',bg:r.bg==='#5B7CFF'?'#0B1020':r.bg,color:r.c});
+  else if(r.t==='ticker'){
+    if(!(r.text||'').trim()){toast('Metin boş olamaz');return;}
+    DB.media.push({id:'m'+Date.now(),name:'Kayan: '+r.text.slice(0,22),type:'tpl_ticker',text:r.text,speed:r.hiz,bg:r.bg==='#5B7CFF'?'#0B1020':r.bg,color:r.c});
+  } else {
+    if(!(r.text||'').trim()){toast('Duyuru metni boş olamaz');return;}
+    DB.media.push({id:'m'+Date.now(),name:'Duyuru: '+r.text.slice(0,24),type:'tpl_duyuru',text:r.text,bg:r.bg,color:r.c});
+  }
+  persist('media'); rMedya(); toast('✅ Şablon eklendi');
+}
+/* Medya kartında kayan yazı ikonu */
+const _rMedyaEski = rMedya;
+</script>
+
+<script>
+/* ═══ FAZ 3: Ekran grupları + RSS + Hava durumu ═══ */
+
+/* Ekranlar sayfası: altına grup bölümü ekleyen yeni sürüm (atama = hoisting tuzağı yok) */
+(function(){
+const _rEkranlarF2 = rEkranlar;
+rEkranlar = function(){
+  _rEkranlarF2();
+  DB.groups = DB.groups||[];
+  const html = `
+  <div class="topbar" style="margin-top:28px;"><div><h2 style="font-size:16px;">🗂️ Ekran Grupları</h2><div class="sub">Ekranları gruplayın, tek tıkla hepsine yayın atayın (Xibo display groups)</div></div>
+  <button class="btn2" onclick="grupEkle()">+ Grup</button></div>
+  <div class="grid g3">${DB.groups.map(g=>{
+    const uyeler=g.screenIds.map(id=>DB.screens.find(s=>s.id===id)).filter(Boolean);
+    return `<div class="card">
+      <div class="row spread"><b>🗂️ ${esc(g.name)}</b><span class="sub">${uyeler.length} ekran</span></div>
+      <div style="margin:8px 0;display:flex;gap:5px;flex-wrap:wrap;">${uyeler.map(s=>`<span class="tag ${online(s)?'tag-on':'tag-t'}">${esc(s.name)}</span>`).join('')||'<span class="sub">üye yok</span>'}</div>
+      <div class="row" style="flex-wrap:wrap;">
+        <button class="btn2" onclick="grupUyeler('${g.id}')">👥 Üyeler</button>
+        <button class="btn" onclick="grupYayin('${g.id}')">📡 Toplu Yayın Ata</button>
+        <button class="btn-err" onclick="grupSil('${g.id}')">Sil</button>
+      </div></div>`;
+  }).join('')||'<div class="card sub">Henüz grup yok. Örn: "Kadıköy Şubesi", "Vitrin Ekranları"…</div>'}</div>`;
+  $('main').insertAdjacentHTML('beforeend', html);
+};
+})();
+async function grupEkle(){
+  const r=await mForm('Yeni Ekran Grubu',[{k:'n',label:'Grup adı',ph:'Örn: Vitrin Ekranları'}],'Oluştur');
+  if(!r||!r.n.trim())return;
+  DB.groups.push({id:'g'+Date.now(),name:r.n.trim(),screenIds:[]});
+  persist('groups'); rEkranlar();
+}
+async function grupSil(id){
+  const g=DB.groups.find(x=>x.id===id);
+  if(!await mConfirm('"'+g.name+'" grubu silinecek (ekranlar silinmez).'))return;
+  DB.groups=DB.groups.filter(x=>x.id!==id); persist('groups'); rEkranlar();
+}
+function grupUyeler(id){
+  const g=DB.groups.find(x=>x.id===id);
+  const ov=$('mOv');
+  const adaylar=DB.screens.filter(s=>!s.wallId);   // duvar üyeleri hariç
+  ov.innerHTML=`<div class="modal"><div class="mh">👥 Üyeler — ${esc(g.name)}</div><div class="mb">
+    ${adaylar.length?'<div class="daygrid" style="flex-direction:column;align-items:stretch;">'+adaylar.map(s=>`
+      <label><input type="checkbox" class="gr_uye" value="${s.id}" ${g.screenIds.includes(s.id)?'checked':''}> ${esc(s.name)} ${online(s)?'<span style="color:var(--ok);">●</span>':''}</label>`).join('')+'</div>'
+    :'<div class="sub">Gruba eklenebilecek ekran yok (duvar üyeleri gruba giremez).</div>'}
+  </div>
+  <div class="mf"><button class="btn2" onclick="mClose()">Vazgeç</button><button class="btn" onclick="grupUyeKaydet('${id}')">Kaydet</button></div></div>`;
+  ov.style.display='flex';
+}
+window.grupUyeKaydet=id=>{
+  const g=DB.groups.find(x=>x.id===id);
+  g.screenIds=[...document.querySelectorAll('.gr_uye:checked')].map(x=>x.value);
+  persist('groups'); mClose(); rEkranlar(); toast('✅ Üyeler güncellendi');
+};
+async function grupYayin(id){
+  const g=DB.groups.find(x=>x.id===id);
+  if(!g.screenIds.length){toast('Önce gruba üye ekleyin');return;}
+  if(!DB.playlists.length){toast('Önce playlist oluşturun');return;}
+  const r=await mForm('Toplu Yayın — '+g.name+' ('+g.screenIds.length+' ekran)',[
+    {k:'p',label:'Ana bölge playlisti',type:'select',options:plOpts(false)},
+    {k:'lt',label:'Yerleşimi de değiştir',type:'select',options:[{v:'',l:'— dokunma (mevcut kalsın) —'},{v:'tam',l:'🖥️ Tam Ekran'},{v:'altbant',l:'▬ Alt Kayan Yazı'},{v:'yan',l:'◫ Video + Yan Bant'},{v:'lbar',l:'◰ L-Bar'}]}
+  ],'Hepsine Uygula');
+  if(!r)return;
+  let n=0;
+  for(const sid of g.screenIds){
+    const s=DB.screens.find(x=>x.id===sid); if(!s||s.wallId)continue;
+    s.regionPl=s.regionPl||{}; s.regionPl.main=r.p; s.playlistId=r.p;
+    if(r.lt)s.layoutType=r.lt;
+    n++;
+  }
+  await persist('screens'); rEkranlar(); toast('✅ '+n+' ekrana uygulandı — TV\'ler ~10 sn içinde geçer');
+}
+
+/* Şablon modalı: RSS + Hava durumu eklendi */
+async function tplEkle(){
+  const r=await mForm('Şablon Ekle',[
+    {k:'t',label:'Şablon türü',type:'select',options:[
+      {v:'clock',l:'🕐 Saat & Tarih'},{v:'duyuru',l:'📢 Duyuru Metni'},
+      {v:'ticker',l:'📜 Kayan Yazı'},{v:'rss',l:'📰 RSS Haber Akışı'},{v:'weather',l:'🌤️ Hava Durumu'}]},
+    {k:'text',label:'Metin (duyuru/kayan) · RSS adresi (haber) · Şehir (hava)',type:'textarea',value:''},
+    {k:'hiz',label:'Akış hızı (kayan/haber)',type:'select',options:[{v:'yavas',l:'Yavaş'},{v:'normal',l:'Normal'},{v:'hizli',l:'Hızlı'}],value:'normal'},
+    {k:'bg',label:'Arkaplan rengi',type:'color',value:'#0B1020'},
+    {k:'c',label:'Yazı rengi',type:'color',value:'#FFFFFF'}
+  ],'Ekle');
+  if(!r)return;
+  const metin=(r.text||'').trim();
+  if(r.t==='clock'){ DB.media.push({id:'m'+Date.now(),name:'Saat & Tarih',type:'tpl_clock',bg:r.bg,color:r.c}); }
+  else if(r.t==='duyuru'){
+    if(!metin){toast('Duyuru metni girin');return;}
+    DB.media.push({id:'m'+Date.now(),name:'Duyuru: '+metin.slice(0,24),type:'tpl_duyuru',text:metin,bg:r.bg,color:r.c});
+  }
+  else if(r.t==='ticker'){
+    if(!metin){toast('Kayan yazı metni girin');return;}
+    DB.media.push({id:'m'+Date.now(),name:'Kayan: '+metin.slice(0,22),type:'tpl_ticker',text:metin,speed:r.hiz,bg:r.bg,color:r.c});
+  }
+  else if(r.t==='rss'){
+    if(!/^https?:\/\//.test(metin)){toast('Metin alanına RSS adresini yazın (https://… ile)');return;}
+    DB.media.push({id:'m'+Date.now(),name:'RSS: '+metin.replace(/^https?:\/\//,'').slice(0,26),type:'tpl_rss',url:metin,speed:r.hiz,count:10,bg:r.bg,color:r.c});
+  }
+  else if(r.t==='weather'){
+    if(!metin){toast('Metin alanına şehir adını yazın (örn: İstanbul)');return;}
+    toast('🔎 Şehir aranıyor…');
+    try{
+      const j=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(metin)+'&count=1&language=tr').then(x=>x.json());
+      if(!j.results||!j.results.length){toast('Şehir bulunamadı: '+metin);return;}
+      const yer=j.results[0];
+      DB.media.push({id:'m'+Date.now(),name:'Hava: '+yer.name,type:'tpl_weather',city:yer.name,lat:yer.latitude,lon:yer.longitude,bg:r.bg,color:r.c});
+    }catch(e){toast('Şehir arama servisine ulaşılamadı — internet bağlantısını kontrol edin');return;}
+  }
+  persist('media'); rMedya(); toast('✅ Şablon eklendi');
+}
+</script>
+
+<script>
+/* ═══ FAZ 4: Oynatma Raporu (proof of play) + sunucudan medya silme ═══ */
+
+/* render haritasına raporlar sayfasını ekle */
+render = function(){
+  const map={genel:rGenel,ekranlar:rEkranlar,walls:rWalls,medya:rMedya,playlist:rPlaylist,raporlar:rRaporlar};
+  (map[cur]||rGenel)();
+};
+
+let raporGun = 7, raporCache = null;
+async function rRaporlar(){
+  $('main').innerHTML=`
+  <div class="topbar"><div><h2>📊 Oynatma Raporu</h2><div class="sub">Hangi içerik, hangi ekranda, kaç kez oynadı — reklam/kira faturalandırması için kanıt</div></div>
+  <div class="row">
+    <select style="width:auto;" id="rapAralik" onchange="raporGun=parseInt(this.value);raporYukle()">
+      <option value="1" ${raporGun===1?'selected':''}>Bugün</option>
+      <option value="7" ${raporGun===7?'selected':''}>Son 7 gün</option>
+      <option value="30" ${raporGun===30?'selected':''}>Son 30 gün</option>
+    </select>
+    <button class="btn2" onclick="raporCSV()">⬇️ CSV İndir</button>
+  </div></div>
+  <div id="rapIcerik" class="card sub">Yükleniyor…</div>`;
+  raporYukle();
+}
+async function raporYukle(){
+  const hedef=$('rapIcerik'); if(!hedef)return;
+  hedef.innerHTML='Rapor hazırlanıyor… <span class="sub">('+DB.screens.length+' ekran × '+raporGun+' gün taranıyor)</span>';
+  const gunler=[];
+  for(let i=0;i<raporGun;i++){ const d=new Date(Date.now()-i*86400000); gunler.push(d.toISOString().slice(0,10)); }
+  const toplam={}, ekranKirilim={};   // mediaId→sayı, mediaId→{screenId→sayı}
+  for(const sc of DB.screens){
+    for(const g of gunler){
+      try{
+        const r=await window.storage.get(K('pop:'+sc.id+':'+g));
+        const obj=JSON.parse(r.value)||{};
+        for(const mid of Object.keys(obj)){
+          toplam[mid]=(toplam[mid]||0)+obj[mid];
+          ekranKirilim[mid]=ekranKirilim[mid]||{};
+          ekranKirilim[mid][sc.id]=(ekranKirilim[mid][sc.id]||0)+obj[mid];
+        }
+      }catch(e){}
+    }
+  }
+  raporCache={toplam,ekranKirilim,gunler};
+  const satirlar=Object.keys(toplam).sort((a,b)=>toplam[b]-toplam[a]);
+  if(!satirlar.length){ hedef.innerHTML='Bu aralıkta oynatma kaydı yok. <span class="sub">(Sayaçlar TV\'lerden dakikada bir gelir — yeni kurduysanız 1-2 dk bekleyin)</span>'; return; }
+  const ico={image:'🖼️',video:'🎬',youtube:'▶️',web:'🌐',tpl_clock:'🕐',tpl_duyuru:'📢',tpl_ticker:'📜',tpl_rss:'📰',tpl_weather:'🌤️'};
+  hedef.className='card'; hedef.style.padding='0'; hedef.style.overflow='auto';
+  hedef.innerHTML=`<table><tr><th>İçerik</th><th>Toplam Oynatma</th><th>Ekran Sayısı</th><th>En Çok Oynayan Ekran</th></tr>
+  ${satirlar.map(mid=>{
+    const m=DB.media.find(x=>x.id===mid);
+    const ek=ekranKirilim[mid];
+    const enCokId=Object.keys(ek).sort((a,b)=>ek[b]-ek[a])[0];
+    const enCok=DB.screens.find(s=>s.id===enCokId);
+    return `<tr>
+      <td>${m?(ico[m.type]||'')+' <b>'+esc(m.name)+'</b>':'<span class="sub">silinmiş içerik</span>'}</td>
+      <td><b>${toplam[mid].toLocaleString('tr-TR')}</b></td>
+      <td>${Object.keys(ek).length}</td>
+      <td class="sub">${enCok?esc(enCok.name)+' ('+ek[enCokId]+')':'—'}</td></tr>`;
+  }).join('')}</table>`;
+}
+function raporCSV(){
+  if(!raporCache){toast('Önce rapor yüklensin');return;}
+  const {toplam,ekranKirilim}=raporCache;
+  let csv='Icerik;ToplamOynatma;EkranSayisi\n';
+  for(const mid of Object.keys(toplam).sort((a,b)=>toplam[b]-toplam[a])){
+    const m=DB.media.find(x=>x.id===mid);
+    csv+='"'+((m?m.name:mid).replace(/"/g,'""'))+'";'+toplam[mid]+';'+Object.keys(ekranKirilim[mid]).length+'\n';
+  }
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
+  a.download='fmekran-rapor-'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click(); toast('✅ CSV indirildi');
+}
+
+/* Medya silme: artık sunucudaki dosyayı ve wall parçalarını da temizler */
+async function medyaSil(id){
+  const m=DB.media.find(x=>x.id===id); if(!m)return;
+  const kullaniliyor=DB.playlists.some(p=>p.items.some(i=>i.mediaId===id));
+  if(!await mConfirm('"'+m.name+'" silinecek.'+(kullaniliyor?' Bu medya bir playlistte KULLANILIYOR — playlistlerden de çıkarılacak.':'')+((m.type==='image'||m.type==='video')?' Sunucudaki dosya da silinir.':'')))return;
+  // sunucudan dosyaları sil (yüklenen türlerde)
+  if(m.type==='image'||m.type==='video'){
+    const urls=[m.url].concat(m.tiles?Object.values(m.tiles).flat():[]).filter(u=>typeof u==='string'&&u.startsWith('media/'));
+    try{
+      const r=await fetch('delete.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({firm:F,urls})}).then(x=>x.json());
+      if(r&&r.ok) toast('🗑️ Sunucudan '+r.deleted+' dosya silindi');
+    }catch(e){ toast('⚠️ Dosya silinemedi (kayıt yine kaldırıldı)'); }
+  }
+  DB.playlists.forEach(p=>p.items=p.items.filter(i=>i.mediaId!==id));
+  DB.media=DB.media.filter(x=>x.id!==id);
+  persist('media'); persist('playlists'); rMedya();
+}
+</script>
+
+<script>
+/* ═══ FAZ 5: Canlı izleme + Beyaz etiket + Firma içi kullanıcılar ═══ */
+(function(){
+
+/* — yetki: Editör içerik yönetir, Yönetici her şeyi — */
+window.yonetici = () => isSuper || (currentUser && currentUser.role === 'Yönetici');
+const KORUMALI = ['ekranEkle','ekranSil','wallEkle','wallSil','wallDuzenle','grupSil','firmaEkle'];
+for(const ad of KORUMALI){
+  const orj = window[ad];
+  if(typeof orj === 'function'){
+    window[ad] = function(...a){
+      if(!yonetici()){ toast('🔒 Bu işlem için Yönetici yetkisi gerekir'); return; }
+      return orj.apply(this, a);
+    };
+  }
+}
+
+/* — Ekranlar tablosu: "Şu An Oynayan" canlı sütunu — */
+const _rEkr = rEkranlar;
+rEkranlar = function(){
+  _rEkr();
+  // tabloya canlı sütun ekle: her satırın durum hücresinin altına küçük yazı
+  const ico={image:'🖼️',video:'🎬',youtube:'▶️',web:'🌐',tpl_clock:'🕐',tpl_duyuru:'📢',tpl_ticker:'📜',tpl_rss:'📰',tpl_weather:'🌤️'};
+  document.querySelectorAll('#main table tr').forEach((tr,i)=>{
+    if(i===0 || !tr.cells[1]) return;
+    const s=DB.screens.find(x=>tr.cells[1].textContent===x.name); if(!s) return;
+    const pg=pingCache[s.id];
+    if(pg && pg.simdi && online(s)){
+      tr.cells[1].insertAdjacentHTML('beforeend',
+        '<div class="sub" style="font-size:11px;margin-top:2px;">▶ '+(ico[pg.simdi.t]||'')+' '+esc(pg.simdi.n)+'</div>');
+    }
+  });
+};
+
+/* — Beyaz etiket: firmaDuzenle'ye marka alanları — */
+window.firmaDuzenle = async function(id){
+  if(!yonetici()){ toast('🔒 Yönetici yetkisi gerekir'); return; }
+  const f=FIRMS.find(x=>x.id===id); if(!f)return;
+  const r=await mForm('Firma Düzenle: '+f.name,[
+    {k:'n',label:'Firma adı',value:f.name},
+    {k:'e',label:'Ekran limiti',type:'number',value:f.maxScreens},
+    {k:'g',label:'Depolama (GB)',type:'number',value:f.storageGB},
+    {k:'marka',label:'Beyaz etiket: panelde görünecek marka (boş = FMEkran)',value:(f.brand&&f.brand.name)||''},
+    {k:'renk',label:'Beyaz etiket: ana renk',type:'color',value:(f.brand&&f.brand.color)||'#5B7CFF'}
+  ]);
+  if(!r)return;
+  if(r.n.trim())f.name=r.n.trim(); if(r.e>0)f.maxScreens=Math.round(r.e); if(r.g>0)f.storageGB=r.g;
+  f.brand = { name:(r.marka||'').trim(), color:r.renk||'#5B7CFF' };
+  pGlobal('firms'); fillFirmSelect();
+  window.storage.set('ds:'+f.id+':brand', JSON.stringify(f.brand));   // player'ların da görmesi için
+  renderSA(); toast('✅ Güncellendi');
+};
+
+/* markayı panele uygula / geri al */
+window.markaUygula = function(fr){
+  const b = fr && fr.brand;
+  const logo = document.querySelector('#app .side .logo');
+  if(b && b.name){
+    document.documentElement.style.setProperty('--acc', b.color||'#5B7CFF');
+    if(logo) logo.textContent = b.name;
+  } else {
+    document.documentElement.style.setProperty('--acc', '#5B7CFF');
+    if(logo) logo.innerHTML = 'FM<span>EKRAN</span>';
+  }
+};
+const _giris = girisApp;
+girisApp = function(fr){ _giris(fr); markaUygula(fr); };
+const _cikis = cikis;
+cikis = function(){ markaUygula(null); _cikis(); };
+const _saDon = saDon;
+saDon = function(){ markaUygula(null); _saDon(); };
+
+/* — Kullanıcı yönetimi: Genel Bakış'ın altına — */
+const _rGen = rGenel;
+rGenel = function(){
+  _rGen();
+  if(!yonetici()) return;   // Editör kullanıcı listesini görmez
+  const html = `
+  <div class="card" style="margin-top:16px;">
+    <div class="row spread"><b>👥 Panel Kullanıcıları</b><button class="btn2" onclick="userEkle()">+ Kullanıcı</button></div>
+    <div style="margin-top:10px;overflow:auto;"><table>
+      <tr><th>Ad</th><th>Kullanıcı adı</th><th>Rol</th><th style="text-align:right;">İşlem</th></tr>
+      ${DB.users.map(u=>`<tr>
+        <td><b>${esc(u.name)}</b></td><td>${esc(u.username)}</td>
+        <td><span class="tag ${u.role==='Yönetici'?'tag-t':'tag-on'}">${esc(u.role)}</span></td>
+        <td style="text-align:right;white-space:nowrap;">
+          <button class="btn2" onclick="userSifre('${u.id}')">🔑 Şifre</button>
+          <button class="btn-err" onclick="userSil('${u.id}')">Sil</button>
+        </td></tr>`).join('')}
+    </table></div>
+    <div class="sub" style="margin-top:8px;">Editör: medya, playlist, yerleşim, zamanlama ve raporları yönetir · ekran/duvar ekleyip silemez, kullanıcı yönetemez.</div>
+  </div>`;
+  $('main').insertAdjacentHTML('beforeend', html);
+};
+window.userEkle = async function(){
+  const r=await mForm('Yeni Kullanıcı',[
+    {k:'ad',label:'Ad soyad',ph:'Örn: Ayşe Yılmaz'},
+    {k:'ka',label:'Kullanıcı adı (giriş için)',ph:'ayse'},
+    {k:'sf',label:'Şifre (min 4)',type:'password'},
+    {k:'rol',label:'Rol',type:'select',options:[{v:'Yönetici',l:'Yönetici — tam yetki'},{v:'Editör',l:'Editör — içerik yönetimi'}],value:'Editör'}
+  ],'Oluştur');
+  if(!r)return;
+  const ka=(r.ka||'').trim().toLowerCase();
+  if(!(r.ad||'').trim()||ka.length<3){toast('Ad ve kullanıcı adı (min 3) girin');return;}
+  if((r.sf||'').length<4){toast('Şifre en az 4 karakter');return;}
+  if(DB.users.some(u=>u.username===ka)){toast('Bu kullanıcı adı zaten var');return;}
+  DB.users.push({id:'u'+Date.now(),name:r.ad.trim(),username:ka,password_sha:sha256(r.sf),role:r.rol,status:'active'});
+  persist('users'); rGenel(); toast('✅ Kullanıcı eklendi');
+};
+window.userSifre = async function(id){
+  const u=DB.users.find(x=>x.id===id); if(!u)return;
+  const r=await mForm('Şifre Sıfırla: '+u.name,[{k:'sf',label:'Yeni şifre (min 4)',type:'password'}]);
+  if(!r)return;
+  if((r.sf||'').length<4){toast('Şifre en az 4 karakter');return;}
+  u.password_sha=sha256(r.sf); delete u.password;
+  persist('users'); toast('✅ Şifre sıfırlandı');
+};
+window.userSil = async function(id){
+  const u=DB.users.find(x=>x.id===id); if(!u)return;
+  if(currentUser && currentUser.username===u.username){toast('Kendinizi silemezsiniz');return;}
+  if(u.role==='Yönetici' && DB.users.filter(x=>x.role==='Yönetici').length===1){toast('Son Yönetici silinemez');return;}
+  if(!await mConfirm('"'+u.name+'" kullanıcısı silinecek.'))return;
+  DB.users=DB.users.filter(x=>x.id!==id); persist('users'); rGenel(); toast('Silindi');
+};
+
+})();
+</script>
+
+<script>
+/* ═══ FAZ 6: Panel içi önizleme + geçiş efekti seçimi + Acil Durum Yayını ═══ */
+(function(){
+
+/* — Önizleme modalı (player'ı önizleme kipinde gömer) — */
+window.onizleAc = function(baslik, icHtml){
+  const ov=$('mOv');
+  ov.innerHTML=`<div class="modal" style="width:min(760px,96vw);">
+    <div class="mh">👁️ ${esc(baslik)} <span class="sub" style="font-weight:400;font-size:12px;">· canlı önizleme (TV ile aynı motor)</span></div>
+    <div class="mb">${icHtml}</div>
+    <div class="mf"><button class="btn" onclick="mClose()">Kapat</button></div></div>`;
+  ov.style.display='flex';
+};
+const pvIfr=(params,stil)=>`<iframe src="player.html?preview=1&firm=${encodeURIComponent(F)}&${params}" style="border:0;border-radius:10px;background:#000;${stil}" allow="autoplay"></iframe>`;
+
+window.ekranOnizle = function(id){
+  const s=DB.screens.find(x=>x.id===id); if(!s)return;
+  onizleAc(s.name, '<div style="aspect-ratio:16/9;">'+pvIfr('screen='+encodeURIComponent(id),'width:100%;height:100%;')+'</div>');
+};
+window.plOnizle = function(id){
+  const p=DB.playlists.find(x=>x.id===id); if(!p)return;
+  onizleAc('Playlist: '+p.name, '<div style="aspect-ratio:16/9;">'+pvIfr('playlist='+encodeURIComponent(id),'width:100%;height:100%;')+'</div>');
+};
+window.wallOnizle = function(id){
+  const w=DB.walls.find(x=>x.id===id); if(!w)return;
+  if(!w.playlistId){toast('Önce duvara playlist atayın');return;}
+  let hucre='';
+  for(let i=0;i<w.rows*w.cols;i++) hucre+=pvIfr('wall='+encodeURIComponent(id)+'&cell='+i,'width:100%;aspect-ratio:16/9;display:block;');
+  onizleAc('Duvar: '+w.name+' ('+w.rows+'×'+w.cols+')',
+    `<div style="display:grid;grid-template-columns:repeat(${w.cols},1fr);gap:4px;background:#0B1020;padding:6px;border-radius:12px;">${hucre}</div>
+     <div class="sub" style="margin-top:8px;">Her kutu bir TV'dir — geçişler aynı anda olur, görsellerde kayıpsız parçalar kullanılır.</div>`);
+};
+
+/* — Ekranlar tablosuna 👁 + playlist/duvar kartlarına 👁 (sarmalama) — */
+const _rEkr6 = rEkranlar;
+rEkranlar = function(){
+  _rEkr6();
+  document.querySelectorAll('#main table tr').forEach((tr,i)=>{
+    if(i===0 || !tr.cells[1]) return;
+    const s=DB.screens.find(x=>tr.cells[1].textContent.split('▶')[0].trim()===x.name || tr.cells[1].querySelector('b')?.textContent===x.name);
+    if(!s) return;
+    const islem=tr.cells[tr.cells.length-1];
+    islem.insertAdjacentHTML('afterbegin', `<button class="btn2" onclick="ekranOnizle('${s.id}')">👁</button> `);
+  });
+};
+const _rPl6 = rPlaylist;
+rPlaylist = function(){
+  _rPl6();
+  document.querySelectorAll('#main .card').forEach((c,i)=>{
+    const p=DB.playlists[i]; if(!p) return;
+    const row=c.querySelector('.row:last-child');
+    if(row) row.insertAdjacentHTML('afterbegin', `<button class="btn2" onclick="plOnizle('${p.id}')">👁</button>`);
+  });
+};
+const _rW6 = rWalls;
+rWalls = function(){
+  _rW6();
+  document.querySelectorAll('#main .card').forEach((c,i)=>{
+    const w=DB.walls[i]; if(!w) return;
+    const row=c.querySelector('.row');
+    if(row && c.innerHTML.includes('Parçaları Hazırla')) row.insertAdjacentHTML('afterbegin', `<button class="btn2" onclick="wallOnizle('${w.id}')">👁 Önizle</button>`);
+  });
+};
+
+/* — Geçiş efekti: ekran ✎ modalına eklendi — */
+window.ekranAd = async function(id){
+  const s=DB.screens.find(x=>x.id===id);
+  const r=await mForm('Ekran Ayarları',[
+    {k:'n',label:'Ekran adı',value:s.name},
+    {k:'fx',label:'İçerik geçiş efekti',type:'select',options:[{v:'fade',l:'✨ Yumuşak geçiş (fade) — önerilen'},{v:'slide',l:'➡️ Kaydırma'},{v:'none',l:'Yok (anında değişim)'}],value:s.fx||'fade'}
+  ]);
+  if(!r)return;
+  if(r.n.trim())s.name=r.n.trim();
+  s.fx=r.fx;
+  persist('screens'); rEkranlar(); toast('✅ Kaydedildi — geçiş efekti TV\'de ~10 sn içinde etkinleşir');
+};
+
+/* — Acil Durum Yayını: Genel Bakış'a kart — */
+const _rGen6 = rGenel;
+rGenel = function(){
+  _rGen6();
+  const kart = `
+  <div class="card" id="acilKart" style="margin-top:16px;border-color:#F3C8C8;">
+    <div class="row spread">
+      <b>🚨 Acil Durum Yayını</b>
+      <span class="sub" id="acilDurum">kontrol ediliyor…</span>
+    </div>
+    <div class="sub" style="margin:6px 0 10px;">Tek tıkla tüm ekranları (veya bir grubu) anında keser; kapatınca normal yayın kaldığı yerden devam eder.</div>
+    <div class="row" id="acilBtns"></div>
+  </div>`;
+  $('main').insertAdjacentHTML('beforeend', kart);
+  acilYenile();
+};
+window.acilYenile = async function(){
+  const durumEl=$('acilDurum'), btnEl=$('acilBtns'); if(!durumEl)return;
+  let acil=null; try{ acil=JSON.parse((await window.storage.get(K('acil'))).value); }catch(e){}
+  if(acil && acil.active){
+    const hedef = acil.mode==='group' ? ('grup: '+esc((DB.groups.find(g=>g.id===acil.groupId)||{}).name||'?')) : 'TÜM EKRANLAR';
+    durumEl.innerHTML='<span class="tag tag-off">● YAYINDA — '+hedef+'</span>';
+    btnEl.innerHTML='<button class="btn" style="background:var(--err);" onclick="acilDurdur()">⏹ Acil Yayını Durdur</button><span class="sub">"'+esc(acil.text)+'"</span>';
+  }else{
+    durumEl.innerHTML='<span class="tag tag-on">kapalı</span>';
+    btnEl.innerHTML='<button class="btn" style="background:var(--err);" onclick="acilBaslat()">🚨 Acil Yayın Başlat</button>';
+  }
+};
+window.acilBaslat = async function(){
+  if(!yonetici()){toast('🔒 Yönetici yetkisi gerekir');return;}
+  const hedefler=[{v:'all',l:'📢 TÜM EKRANLAR'}].concat((DB.groups||[]).map(g=>({v:g.id,l:'🗂️ Grup: '+g.name})));
+  const r=await mForm('🚨 Acil Durum Yayını',[
+    {k:'t',label:'Mesaj',type:'textarea',value:'DİKKAT: '},
+    {k:'hedef',label:'Hedef',type:'select',options:hedefler,value:'all'},
+    {k:'bg',label:'Arkaplan',type:'color',value:'#C0392B'},
+    {k:'c',label:'Yazı rengi',type:'color',value:'#FFFFFF'}
+  ],'YAYINLA');
+  if(!r)return;
+  if(!(r.t||'').trim()){toast('Mesaj boş olamaz');return;}
+  const acil={active:true,text:r.t.trim(),bg:r.bg,color:r.c,mode:r.hedef==='all'?'all':'group',groupId:r.hedef==='all'?null:r.hedef,ts:Date.now()};
+  await window.storage.set(K('acil'), JSON.stringify(acil));
+  acilYenile(); toast('🚨 Acil yayın başladı — TV\'ler ~10 sn içinde keser');
+};
+window.acilDurdur = async function(){
+  if(!yonetici()){toast('🔒 Yönetici yetkisi gerekir');return;}
+  await window.storage.set(K('acil'), JSON.stringify({active:false,ts:Date.now()}));
+  acilYenile(); toast('✅ Acil yayın durdu — normal yayın devam ediyor');
+};
+
+})();
+</script>
+
+<script>
+/* ═══ FAZ 7: Serbest yerleşim editörü + yeni widget'lar + tarihli kurallar + arama ═══ */
+(function(){
+
+/* ── SERBEST YERLEŞİM EDİTÖRÜ (Xibo Layout Designer karşılığı) ── */
+window.rgList=[]; window.rgSecili=null; let rgEkranId=null;
+window.ozelYerlesimAc = function(id){
+  const s=DB.screens.find(x=>x.id===id); if(!s)return;
+  rgEkranId=id;
+  rgList = (s.customRegions&&s.customRegions.length) ? JSON.parse(JSON.stringify(s.customRegions))
+           : [{k:'main',x:0,y:0,w:70,h:100,playlistId:(s.regionPl&&s.regionPl.main)||s.playlistId||null}];
+  const ov=$('mOv');
+  ov.innerHTML=`<div class="modal" style="width:min(860px,96vw);"><div class="mh">🎨 Serbest Yerleşim — ${esc(s.name)}
+    <span class="sub" style="font-weight:400;font-size:12px;">· bölgeleri sürükleyin, köşeden boyutlandırın</span></div>
+    <div class="mb">
+      <div id="rgTuval"></div>
+      <div class="row" style="margin-top:10px;flex-wrap:wrap;">
+        <button class="btn2" onclick="rgEkle()">+ Bölge Ekle</button>
+        <button class="btn2" onclick="rgSil()">✕ Seçiliyi Sil</button>
+        <span class="sub" id="rgBilgi"></span>
+      </div>
+      <div id="rgPl" style="margin-top:10px;"></div>
+      <div class="sub" style="margin-top:8px;">Yeşil bölge = ana bölge (zamanlama kuralları burada geçerli). Izgara %5'lik adımlarla hizalanır.</div>
+    </div>
+    <div class="mf"><button class="btn2" onclick="mClose()">Vazgeç</button><button class="btn" onclick="rgKaydet()">Kaydet ve Uygula</button></div></div>`;
+  ov.style.display='flex';
+  rgCiz();
+};
+function rgCiz(){
+  const t=$('rgTuval'); if(!t)return;
+  t.innerHTML = rgList.map((r,i)=>`
+    <div class="rgKutu ${r.k==='main'?'ana':''}" data-i="${i}" style="left:${r.x}%;top:${r.y}%;width:${r.w}%;height:${r.h}%;${rgSecili===i?'box-shadow:0 0 0 3px #fff inset;':''}">
+      ${r.k==='main'?'ANA':'B'+(i+1)}<div class="rgTut" data-i="${i}"></div>
+    </div>`).join('');
+  t.querySelectorAll('.rgKutu').forEach(el=>{
+    el.addEventListener('mousedown', e=>{ if(e.target.classList.contains('rgTut'))return; rgTasiBasla(e, parseInt(el.dataset.i), 'tasi'); });
+    el.addEventListener('click', ()=>{ rgSecili=parseInt(el.dataset.i); rgCiz(); });
+  });
+  t.querySelectorAll('.rgTut').forEach(el=>{
+    el.addEventListener('mousedown', e=>{ e.stopPropagation(); rgTasiBasla(e, parseInt(el.dataset.i), 'boyut'); });
+  });
+  rgPlCiz();
+  const b=$('rgBilgi');
+  if(b&&rgSecili!==null&&rgList[rgSecili]){ const r=rgList[rgSecili]; b.textContent=`Seçili: %${r.x},${r.y} · ${r.w}×${r.h}`; }
+}
+function rgPlCiz(){
+  const d=$('rgPl'); if(!d)return;
+  d.innerHTML = rgList.map((r,i)=>`
+    <div class="row" style="margin-bottom:6px;">
+      <span style="width:60px;font-size:12px;font-weight:700;">${r.k==='main'?'🟢 ANA':'🔵 B'+(i+1)}</span>
+      <select onchange="rgList[${i}].playlistId=this.value||null" style="flex:1;">
+        <option value="">— playlist yok —</option>
+        ${DB.playlists.map(p=>`<option value="${p.id}" ${r.playlistId===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}
+      </select></div>`).join('');
+}
+const snap=v=>Math.max(0,Math.min(100,Math.round(v/5)*5));
+function rgTasiBasla(e, i, mod){
+  rgSecili=i; rgCiz();
+  const t=$('rgTuval'), rect=t.getBoundingClientRect(), r=rgList[i];
+  const bx=e.clientX, by=e.clientY, ox=r.x, oy=r.y, ow=r.w, oh=r.h;
+  const move=ev=>{
+    const dx=(ev.clientX-bx)/rect.width*100, dy=(ev.clientY-by)/rect.height*100;
+    if(mod==='tasi'){ r.x=snap(Math.min(100-r.w,ox+dx)); r.y=snap(Math.min(100-r.h,oy+dy)); }
+    else { r.w=snap(Math.max(10,Math.min(100-r.x,ow+dx))); r.h=snap(Math.max(10,Math.min(100-r.y,oh+dy))); }
+    rgCiz();
+  };
+  const up=()=>{ document.removeEventListener('mousemove',move); document.removeEventListener('mouseup',up); };
+  document.addEventListener('mousemove',move); document.addEventListener('mouseup',up);
+}
+window.rgEkle=function(){
+  if(rgList.length>=6){toast('En fazla 6 bölge');return;}
+  rgList.push({k:'r'+Date.now()%100000,x:70,y:0,w:30,h:50,playlistId:null});
+  rgSecili=rgList.length-1; rgCiz();
+};
+window.rgSil=function(){
+  if(rgSecili===null||!rgList[rgSecili]){toast('Önce bir bölge seçin');return;}
+  if(rgList[rgSecili].k==='main'){toast('Ana bölge silinemez');return;}
+  rgList.splice(rgSecili,1); rgSecili=null; rgCiz();
+};
+window.rgKaydet=function(){
+  const s=DB.screens.find(x=>x.id===rgEkranId); if(!s)return;
+  s.layoutType='ozel'; s.customRegions=rgList;
+  const ana=rgList.find(r=>r.k==='main');
+  s.regionPl=s.regionPl||{}; s.regionPl.main=ana?ana.playlistId:null; s.playlistId=ana?ana.playlistId:null;
+  persist('screens'); mClose(); rEkranlar();
+  toast('✅ Serbest yerleşim uygulandı — TV ~10 sn içinde geçer');
+};
+
+/* yerlesim modalına "Serbest" kısayolu: LAYOUT_META'ya görünüm ekle */
+LAYOUT_META.ozel = {ad:'Serbest (sürükle-bırak)', ic:'🎨', bolgeler:['main']};
+const _yer7 = yerlesim;
+yerlesim = async function(id){
+  const s=DB.screens.find(x=>x.id===id);
+  if(s && s.layoutType==='ozel'){ ozelYerlesimAc(id); return; }   // özelse doğrudan editör
+  return _yer7(id);
+};
+const _ylSec7 = window.ylSec;
+window.ylSec = function(k){
+  if(k==='ozel'){ const id=rgYlHedef; mClose(); ozelYerlesimAc(id); return; }
+  return _ylSec7(k);
+};
+let rgYlHedef=null;
+const _yer7b = yerlesim;
+yerlesim = async function(id){ rgYlHedef=id; return _yer7b(id); };
+
+/* ── ŞABLONLAR: geri sayım + fiyat listesi + döviz ── */
+const _tpl7 = tplEkle;
+tplEkle = async function(){
+  const r=await mForm('Şablon Ekle',[
+    {k:'t',label:'Şablon türü',type:'select',options:[
+      {v:'clock',l:'🕐 Saat & Tarih'},{v:'duyuru',l:'📢 Duyuru Metni'},
+      {v:'ticker',l:'📜 Kayan Yazı'},{v:'rss',l:'📰 RSS Haber Akışı'},{v:'weather',l:'🌤️ Hava Durumu'},
+      {v:'countdown',l:'⏳ Geri Sayım'},{v:'fiyat',l:'🧾 Fiyat Listesi / Menü Panosu'},{v:'doviz',l:'💱 Döviz Kurları'}]},
+    {k:'text',label:'Metin · RSS adresi · Şehir · Geri sayım başlığı · Fiyat: her satır "Ürün;Fiyat"',type:'textarea',value:''},
+    {k:'tarih',label:'Geri sayım hedefi (yalnızca geri sayım)',type:'datetime-local',value:''},
+    {k:'hiz',label:'Akış hızı (kayan/haber)',type:'select',options:[{v:'yavas',l:'Yavaş'},{v:'normal',l:'Normal'},{v:'hizli',l:'Hızlı'}],value:'normal'},
+    {k:'bg',label:'Arkaplan rengi',type:'color',value:'#0B1020'},
+    {k:'c',label:'Yazı rengi',type:'color',value:'#FFFFFF'}
+  ],'Ekle');
+  if(!r)return;
+  const metin=(r.text||'').trim();
+  if(r.t==='countdown'){
+    if(!r.tarih){toast('Hedef tarih-saat seçin');return;}
+    DB.media.push({id:'m'+Date.now(),name:'Geri sayım: '+(metin||r.tarih).slice(0,22),type:'tpl_countdown',target:r.tarih,text:metin||'Geri Sayım',bg:r.bg,color:r.c});
+  }
+  else if(r.t==='fiyat'){
+    const items=metin.split('\n').map(l=>l.split(';')).filter(p=>p[0]&&p[0].trim()).map(p=>({ad:p[0].trim(),fiyat:(p[1]||'').trim()}));
+    if(!items.length){toast('Her satıra "Ürün;Fiyat" yazın (örn: Latte;120₺)');return;}
+    const baslik=await mForm('Liste başlığı',[{k:'b',label:'Başlık',value:'MENÜ'}]);
+    DB.media.push({id:'m'+Date.now(),name:'Fiyat: '+((baslik&&baslik.b)||'MENÜ'),type:'tpl_fiyat',baslik:(baslik&&baslik.b)||'MENÜ',items,bg:r.bg,color:r.c,accent:'#FFD166'});
+  }
+  else if(r.t==='doviz'){
+    DB.media.push({id:'m'+Date.now(),name:'Döviz Kurları',type:'tpl_doviz',bg:r.bg,color:r.c});
+  }
+  else { // eski türler: metni geri koyup Faz3 sürümüne devretmek yerine aynı mantığı çağır
+    // basit yönlendirme: geçici olarak eski işlevi kullanamayız (form zaten alındı) → türlere göre işle
+    if(r.t==='clock'){ DB.media.push({id:'m'+Date.now(),name:'Saat & Tarih',type:'tpl_clock',bg:r.bg,color:r.c}); }
+    else if(r.t==='duyuru'){ if(!metin){toast('Duyuru metni girin');return;} DB.media.push({id:'m'+Date.now(),name:'Duyuru: '+metin.slice(0,24),type:'tpl_duyuru',text:metin,bg:r.bg,color:r.c}); }
+    else if(r.t==='ticker'){ if(!metin){toast('Kayan yazı metni girin');return;} DB.media.push({id:'m'+Date.now(),name:'Kayan: '+metin.slice(0,22),type:'tpl_ticker',text:metin,speed:r.hiz,bg:r.bg,color:r.c}); }
+    else if(r.t==='rss'){ if(!/^https?:\/\//.test(metin)){toast('RSS adresi https:// ile başlamalı');return;} DB.media.push({id:'m'+Date.now(),name:'RSS: '+metin.replace(/^https?:\/\//,'').slice(0,26),type:'tpl_rss',url:metin,speed:r.hiz,count:10,bg:r.bg,color:r.c}); }
+    else if(r.t==='weather'){
+      if(!metin){toast('Şehir adı girin');return;}
+      toast('🔎 Şehir aranıyor…');
+      try{
+        const j=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(metin)+'&count=1&language=tr').then(x=>x.json());
+        if(!j.results||!j.results.length){toast('Şehir bulunamadı');return;}
+        const yer=j.results[0];
+        DB.media.push({id:'m'+Date.now(),name:'Hava: '+yer.name,type:'tpl_weather',city:yer.name,lat:yer.latitude,lon:yer.longitude,bg:r.bg,color:r.c});
+      }catch(e){toast('Şehir arama servisine ulaşılamadı');return;}
+    }
+  }
+  persist('media'); rMedya(); toast('✅ Şablon eklendi');
+};
+
+/* ── ZAMANLAMA: tarih aralığı (tek seferlik/kampanya) ── */
+const _zr7 = window.zrEkle;
+// zamanlama modalını tarih alanlı yeni sürümle değiştir
+window.zamanlama = function(id, tur){
+  const o=(tur==='walls'?DB.walls:DB.screens).find(x=>x.id===id);
+  o.rules=o.rules||[];
+  const G=['','Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+  const ov=$('mOv');
+  const draw=()=>{
+    ov.innerHTML=`<div class="modal" style="width:min(560px,96vw);"><div class="mh">⏰ Zamanlama — ${esc(o.name)}</div>
+    <div class="mb">
+      <div class="sub" style="margin-bottom:10px;">Kurala uyan zamanlarda o playlist, kalan zamanlarda varsayılan oynar. Tarih alanları boşsa kural süresizdir.</div>
+      <div id="mRules">${o.rules.map((r,i)=>`<div class="mrule"><span>${r.days.map(d=>G[d]).join(',')} · ${r.start}–${r.end}${r.dFrom||r.dTo?' · 📅 '+(r.dFrom||'…')+' → '+(r.dTo||'…'):''} → <b>${esc((DB.playlists.find(p=>p.id===r.playlistId)||{}).name||'?')}</b></span><button class="btn-err" style="padding:3px 9px;" onclick="zrSil(${i})">✕</button></div>`).join('')||'<div class="sub">Henüz kural yok.</div>'}</div>
+      <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">
+      <b style="font-size:13px;">Kural Ekle</b>
+      ${mField({k:'days',label:'Günler',type:'days',value:[1,2,3,4,5]})}
+      <div class="mrow2">${mField({k:'st',label:'Başlangıç saati',type:'time',value:'08:00'})}${mField({k:'en',label:'Bitiş saati',type:'time',value:'18:00'})}</div>
+      <div class="mrow2">${mField({k:'df',label:'📅 Başlangıç tarihi (ops.)',type:'date',value:''})}${mField({k:'dt',label:'📅 Bitiş tarihi (ops.)',type:'date',value:''})}</div>
+      ${DB.playlists.length?mField({k:'pl',label:'Playlist',type:'select',options:plOpts(false)}):'<div class="sub">⚠️ Önce playlist oluşturun.</div>'}
+      ${DB.playlists.length?'<button class="btn2" style="margin-top:4px;" onclick="zrEkle()">+ Kuralı Ekle</button>':''}
+    </div>
+    <div class="mf"><button class="btn" onclick="mClose()">Tamam</button></div></div>`;
+    ov.style.display='flex';
+  };
+  window.zrSil=i=>{ o.rules.splice(i,1); persist(tur); draw(); render(); };
+  window.zrEkle=()=>{
+    const days=[...document.querySelectorAll('.mf_days:checked')].map(x=>parseInt(x.value));
+    const st=$('mf_st').value, en=$('mf_en').value, pl=$('mf_pl')?$('mf_pl').value:null;
+    const df=$('mf_df').value||null, dt=$('mf_dt').value||null;
+    if(!days.length){toast('En az bir gün seçin');return;}
+    if(!/^\d{2}:\d{2}$/.test(st)||!/^\d{2}:\d{2}$/.test(en)||st>=en){toast('Saat aralığı geçersiz');return;}
+    if(df&&dt&&df>dt){toast('Tarih aralığı geçersiz');return;}
+    if(!pl){toast('Playlist seçin');return;}
+    const kural={days,start:st,end:en,playlistId:pl}; if(df)kural.dFrom=df; if(dt)kural.dTo=dt;
+    o.rules.push(kural);
+    persist(tur); draw(); render(); toast('✅ Kural eklendi');
+  };
+  draw();
+};
+
+/* ── MEDYA ARAMA ── */
+window.mAra='';
+const _rMed7 = rMedya;
+rMedya = function(){
+  _rMed7();
+  const top=document.querySelector('#main .topbar');
+  if(top) top.insertAdjacentHTML('afterend',
+    `<input id="mAraKutu" placeholder="🔎 Medyada ara…" value="${esc(mAra)}" style="margin-bottom:12px;max-width:340px;" oninput="mAra=this.value;mAraUygula()">`);
+  mAraUygula();
+  const kutu=$('mAraKutu'); if(kutu&&mAra){ kutu.focus(); kutu.setSelectionRange(kutu.value.length,kutu.value.length); }
+};
+window.mAraUygula=function(){
+  const q=(mAra||'').toLocaleLowerCase('tr');
+  document.querySelectorAll('#main .med').forEach(c=>{
+    const ad=(c.querySelector('.name')?.textContent||'').toLocaleLowerCase('tr');
+    c.style.display = (!q || ad.includes(q)) ? '' : 'none';
+  });
+};
+
+/* medya kartı ikonları: yeni türler */
+})();
+</script>
+
+<script>
+/* ═══ FAZ 8: Yayın kontrolü (durdur/başlat + uyku saatleri) ═══ */
+(function(){
+
+window.ekranDurum = async function(id){
+  if(!yonetici()){toast('🔒 Yönetici yetkisi gerekir');return;}
+  const s=DB.screens.find(x=>x.id===id); if(!s)return;
+  s.durum = (s.durum==='stop') ? 'play' : 'stop';
+  await persist('screens'); rEkranlar();
+  toast(s.durum==='stop' ? '⏸ '+s.name+' durduruldu — TV ~10 sn içinde kararır' : '▶ '+s.name+' yayına döndü');
+};
+window.grupDurum = async function(id, ne){
+  if(!yonetici()){toast('🔒 Yönetici yetkisi gerekir');return;}
+  const g=DB.groups.find(x=>x.id===id); if(!g||!g.screenIds.length){toast('Grupta ekran yok');return;}
+  let n=0;
+  for(const sid of g.screenIds){ const s=DB.screens.find(x=>x.id===sid); if(s){s.durum=ne;n++;} }
+  await persist('screens'); rEkranlar();
+  toast((ne==='stop'?'⏸ ':'▶ ')+n+' ekran '+(ne==='stop'?'durduruldu':'yayına döndü'));
+};
+
+/* Ekranlar tablosu: ⏯ butonu + DURDU rozeti + gruplara toplu durdur */
+const _rEkr8 = rEkranlar;
+rEkranlar = function(){
+  _rEkr8();
+  document.querySelectorAll('#main table tr').forEach((tr,i)=>{
+    if(i===0 || !tr.cells[1]) return;
+    const s=DB.screens.find(x=>tr.cells[1].querySelector('b')?.textContent===x.name); if(!s) return;
+    const islem=tr.cells[tr.cells.length-1];
+    islem.insertAdjacentHTML('afterbegin',
+      `<button class="btn2" title="${s.durum==='stop'?'Yayını başlat':'Yayını durdur'}" onclick="ekranDurum('${s.id}')">${s.durum==='stop'?'▶':'⏸'}</button> `);
+    if(s.durum==='stop') tr.cells[0].insertAdjacentHTML('beforeend','<div><span class="tag" style="background:#FFF3D6;color:#B7791F;margin-top:3px;">⏸ DURDURULDU</span></div>');
+    if(s.uyku&&s.uyku.start) tr.cells[1].insertAdjacentHTML('beforeend','<div class="sub" style="font-size:10.5px;">🌙 '+esc(s.uyku.start)+'–'+esc(s.uyku.end)+' uyku</div>');
+  });
+  // grup kartlarına toplu durdur/başlat
+  document.querySelectorAll('#main .card').forEach(c=>{
+    const b=c.querySelector('b'); if(!b||!b.textContent.startsWith('🗂️')) return;
+    const g=DB.groups.find(x=>b.textContent.includes(x.name)); if(!g) return;
+    const row=c.querySelector('.row:last-child');
+    if(row) row.insertAdjacentHTML('beforeend',
+      `<button class="btn2" onclick="grupDurum('${g.id}','stop')">⏸ Tümünü Durdur</button><button class="btn2" onclick="grupDurum('${g.id}','play')">▶ Başlat</button>`);
+  });
+};
+
+/* Ekran ✎ modalına uyku saatleri */
+window.ekranAd = async function(id){
+  const s=DB.screens.find(x=>x.id===id);
+  const r=await mForm('Ekran Ayarları',[
+    {k:'n',label:'Ekran adı',value:s.name},
+    {k:'fx',label:'İçerik geçiş efekti',type:'select',options:[{v:'fade',l:'✨ Yumuşak geçiş (fade)'},{v:'slide',l:'➡️ Kaydırma'},{v:'none',l:'Yok'}],value:s.fx||'fade'},
+    {k:'us',label:'🌙 Uyku başlangıcı (ops. — ekran gece kararsın)',type:'time',value:(s.uyku&&s.uyku.start)||''},
+    {k:'ue',label:'🌙 Uyanma saati (ops.)',type:'time',value:(s.uyku&&s.uyku.end)||''}
+  ]);
+  if(!r)return;
+  if(r.n.trim())s.name=r.n.trim();
+  s.fx=r.fx;
+  if(r.us&&r.ue){ s.uyku={start:r.us,end:r.ue}; } else { delete s.uyku; }
+  persist('screens'); rEkranlar(); toast('✅ Kaydedildi'+(s.uyku?' — ekran '+s.uyku.start+'\'de kararıp '+s.uyku.end+'\'de uyanacak':''));
+};
+
+})();
+</script>
+
+<script>
+/* ═══ FAZ 9: Kampanyalar · Etiketler · Veri Tabloları · İstatistik · Sağlık · Kilit · Yedek ═══ */
+(function(){
+
+/* — ek veri yükleme — */
+let extraOk=false;
+async function ensureExtra(){
+  if(extraOk) return; 
+  try{ DB.campaigns=JSON.parse((await window.storage.get(K('campaigns'))).value)||[]; }catch(e){ DB.campaigns=[]; }
+  try{ DB.datasets=JSON.parse((await window.storage.get(K('datasets'))).value)||[]; }catch(e){ DB.datasets=[]; }
+  extraOk=true;
+}
+const _render9=render;
+render=function(){
+  if(cur==='kamp'||cur==='dataset'){
+    if(!extraOk){ $('main').innerHTML='<div class="sub" style="padding:30px;">Yükleniyor…</div>'; ensureExtra().then(render); return; }
+    if(cur==='kamp'){ rKamp(); return; } rDataset(); return;
+  }
+  _render9();
+};
+ensureExtra();
+
+/* ═══ A) KAMPANYALAR ═══ */
+window.rKamp=function(){
+  $('main').innerHTML=`
+  <div class="topbar"><div><h2>Kampanyalar</h2><div class="sub">Birden çok playlist'i tek pakette toplayın, ekranlara tek hamlede atayın — kampanya değişince tüm ekranlar birden değişir</div></div>
+  <button class="btn" onclick="kampEkle()">+ Yeni Kampanya</button></div>
+  <div class="grid g3">${(DB.campaigns||[]).map(c=>{
+    const ekranlar=DB.screens.filter(s=>s.campaignId===c.id);
+    return `<div class="card">
+      <div class="row spread"><b>📣 ${esc(c.name)}</b>
+        <span class="tag ${c.active!==false?'tag-on':'tag-off'}" style="cursor:pointer;" onclick="kampAktif('${c.id}')">${c.active!==false?'AKTİF':'durduruldu'}</span></div>
+      <div style="margin:10px 0;display:flex;flex-direction:column;gap:6px;">
+        ${(c.playlistIds||[]).map((pid,i)=>{
+          const p=DB.playlists.find(x=>x.id===pid);
+          return `<div class="row spread" style="background:var(--bg);border-radius:8px;padding:7px 10px;">
+            <span style="font-size:12.5px;">${i+1}. ${p?esc(p.name):'❓ silinmiş'}</span>
+            <span style="white-space:nowrap;">
+              <button class="btn2" style="padding:3px 8px;" onclick="kampTasi('${c.id}',${i},-1)">↑</button>
+              <button class="btn2" style="padding:3px 8px;" onclick="kampTasi('${c.id}',${i},1)">↓</button>
+              <button class="btn-err" style="padding:3px 8px;" onclick="kampPlCikar('${c.id}',${i})">✕</button>
+            </span></div>`;}).join('')||'<div class="sub">henüz playlist yok</div>'}
+      </div>
+      <div class="sub" style="margin-bottom:8px;">📺 ${ekranlar.length} ekranda: ${ekranlar.map(s=>esc(s.name)).join(', ')||'—'}</div>
+      <div class="row">
+        <button class="btn2" onclick="kampPlEkle('${c.id}')">+ Playlist</button>
+        <button class="btn2" onclick="kampAta('${c.id}')">📺 Ekranlara Ata</button>
+        <button class="btn-err" onclick="kampSil('${c.id}')">🗑</button>
+      </div></div>`;}).join('')||'<div class="sub">Henüz kampanya yok. Örnek: "Ramazan Kampanyası" oluşturup içine 2-3 playlist koyun, tüm şube ekranlarına tek tıkla atayın.</div>'}
+  </div>`;
+};
+window.kampEkle=async function(){
+  const r=await mForm('Yeni Kampanya',[{k:'n',label:'Kampanya adı',value:''}],'Oluştur');
+  if(!r||!r.n.trim())return;
+  DB.campaigns.push({id:'c'+Date.now(),name:r.n.trim(),playlistIds:[],active:true});
+  await persist('campaigns'); rKamp(); toast('✅ Kampanya oluşturuldu — şimdi içine playlist ekleyin');
+};
+window.kampSil=async function(id){
+  if(!(await mConfirm('Kampanya silinsin mi?','Ekran atamaları kaldırılır; playlistler silinmez.')))return;
+  DB.campaigns=DB.campaigns.filter(c=>c.id!==id);
+  DB.screens.forEach(s=>{ if(s.campaignId===id) delete s.campaignId; });
+  await persist('campaigns'); await persist('screens'); rKamp(); toast('Silindi');
+};
+window.kampAktif=async function(id){
+  const c=DB.campaigns.find(x=>x.id===id); c.active=c.active===false?true:false;
+  await persist('campaigns'); rKamp(); toast(c.active?'▶ Kampanya aktif':'⏸ Kampanya durduruldu — ekranlar normal playlistlerine döner');
+};
+window.kampPlEkle=async function(id){
+  if(!DB.playlists.length){toast('Önce playlist oluşturun');return;}
+  const r=await mForm('Playlist Ekle',[{k:'pl',label:'Playlist',type:'select',options:plOpts(false)}],'Ekle');
+  if(!r||!r.pl)return;
+  const c=DB.campaigns.find(x=>x.id===id); c.playlistIds=c.playlistIds||[]; c.playlistIds.push(r.pl);
+  await persist('campaigns'); rKamp();
+};
+window.kampPlCikar=async function(id,i){ const c=DB.campaigns.find(x=>x.id===id); c.playlistIds.splice(i,1); await persist('campaigns'); rKamp(); };
+window.kampTasi=async function(id,i,d){ const c=DB.campaigns.find(x=>x.id===id); const j=i+d; if(j<0||j>=c.playlistIds.length)return; [c.playlistIds[i],c.playlistIds[j]]=[c.playlistIds[j],c.playlistIds[i]]; await persist('campaigns'); rKamp(); };
+window.kampAta=function(id){
+  const c=DB.campaigns.find(x=>x.id===id);
+  const uygun=DB.screens.filter(s=>!s.wallId);
+  const ov=$('mOv');
+  ov.innerHTML=`<div class="modal" style="width:min(460px,94vw);"><div class="mh">📺 "${esc(c.name)}" → Ekranlar</div>
+  <div class="mb"><div class="sub" style="margin-bottom:10px;">İşaretli ekranlar kampanyayı oynatır (zamanlama kuralları yine üstündür). Video wall üyeleri listelenmez.</div>
+  ${uygun.map(s=>`<label style="display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--border);cursor:pointer;">
+    <input type="checkbox" class="kampChk" data-s="${s.id}" ${s.campaignId===id?'checked':''} style="width:17px;height:17px;">
+    <span>${esc(s.name)}</span>${s.campaignId&&s.campaignId!==id?`<span class="sub">(başka kampanyada)</span>`:''}
+  </label>`).join('')||'<div class="sub">Uygun ekran yok.</div>'}
+  </div>
+  <div class="mf"><button class="btn2" onclick="mClose()">Vazgeç</button><button class="btn" onclick="kampAtaKaydet('${id}')">Kaydet</button></div></div>`;
+  ov.style.display='flex';
+};
+window.kampAtaKaydet=async function(id){
+  document.querySelectorAll('.kampChk').forEach(c=>{
+    const s=DB.screens.find(x=>x.id===c.dataset.s); if(!s)return;
+    if(c.checked) s.campaignId=id;
+    else if(s.campaignId===id) delete s.campaignId;
+  });
+  await persist('screens'); mClose(); rKamp(); toast('✅ Atama kaydedildi — TV\'ler ~10 sn içinde geçer');
+};
+/* ekran satırında kampanya rozeti */
+const _rEkr9=rEkranlar;
+rEkranlar=function(){ _rEkr9();
+  document.querySelectorAll('#main table tr').forEach((tr,i)=>{
+    if(i===0||!tr.cells[1])return;
+    const s=DB.screens.find(x=>tr.cells[1].querySelector('b')?.textContent===x.name); if(!s||!s.campaignId)return;
+    const c=(DB.campaigns||[]).find(x=>x.id===s.campaignId);
+    if(c) tr.cells[1].insertAdjacentHTML('beforeend',`<div class="sub" style="font-size:10.5px;">📣 ${esc(c.name)}</div>`);
+  });
+};
+
+/* ═══ A2) MEDYA ETİKETLERİ ═══ */
+window.medyaEtiket=async function(id){
+  const m=DB.media.find(x=>x.id===id); if(!m)return;
+  const r=await mForm('🏷 Etiketler — '+m.name,[{k:'t',label:'Etiketler (virgülle ayırın)',value:(m.tags||[]).join(', ')}],'Kaydet');
+  if(r===null)return;
+  m.tags=r.t.split(',').map(x=>x.trim()).filter(Boolean);
+  await persist('media'); rMedya(); toast('🏷 Etiketler kaydedildi');
+};
+const _rMed9=rMedya;
+rMedya=function(){ _rMed9();
+  document.querySelectorAll('#main .med').forEach((c,i)=>{
+    const m=DB.media[i]; if(!m)return;
+    c.dataset.tags=(m.tags||[]).join(',').toLocaleLowerCase('tr');
+    c.insertAdjacentHTML('beforeend',`<div class="row" style="margin-top:6px;flex-wrap:wrap;gap:4px;">
+      ${(m.tags||[]).map(t=>`<span class="tag" style="background:var(--accent-soft,#EEE);font-size:10px;">🏷 ${esc(t)}</span>`).join('')}
+      <button class="btn2" style="padding:2px 8px;font-size:11px;margin-left:auto;" onclick="medyaEtiket('${m.id}')">🏷</button></div>`);
+  });
+  const tp=document.querySelector('#main .topbar .row button[onclick="tplEkle()"]');
+  if(tp) tp.insertAdjacentHTML('afterend','<button class="btn2" onclick="dsWidgetEkle()">📊 Veri Tablosu</button>');
+  mAraUygula();
+};
+window.mAraUygula=function(){
+  const q=(mAra||'').toLocaleLowerCase('tr');
+  document.querySelectorAll('#main .med').forEach(c=>{
+    const ad=(c.querySelector('.name')?.textContent||'').toLocaleLowerCase('tr');
+    const tags=c.dataset.tags||'';
+    c.style.display=(!q||ad.includes(q)||tags.includes(q))?'':'none';
+  });
+};
+
+/* ═══ B) VERİ TABLOLARI ═══ */
+window.rDataset=function(){
+  $('main').innerHTML=`
+  <div class="topbar"><div><h2>Veri Tabloları</h2><div class="sub">Fiyat listesi, menü, duyuru tablosu… Buradaki veriyi düzenleyin — bağlı tüm ekranlar kendiliğinden güncellensin</div></div>
+  <button class="btn" onclick="dsEkle()">+ Yeni Tablo</button></div>
+  <div class="grid g3">${(DB.datasets||[]).map(d=>`
+    <div class="card">
+      <div class="row spread"><b>📋 ${esc(d.name)}</b><span class="sub">${d.cols.length} sütun · ${(d.rows||[]).length} satır</span></div>
+      <div class="sub" style="margin:8px 0;">${d.cols.map(c=>esc(c.label)).join(' · ')}</div>
+      <div class="row">
+        <button class="btn2" onclick="dsSatir('${d.id}')">✎ Satırları Düzenle</button>
+        <button class="btn-err" onclick="dsSil('${d.id}')">🗑</button>
+      </div></div>`).join('')||'<div class="sub">Henüz tablo yok. Örnek: "Fiyat Listesi" tablosu (Ürün, Fiyat sütunları) oluşturun; Medya sayfasından 📊 Veri Tablosu şablonuyla ekranlara koyun.</div>'}
+  </div>`;
+};
+window.dsEkle=async function(){
+  const r=await mForm('Yeni Veri Tablosu',[
+    {k:'n',label:'Tablo adı',value:''},
+    {k:'c',label:'Sütunlar (virgülle: Ürün, Fiyat)',value:'Ürün, Fiyat'}
+  ],'Oluştur');
+  if(!r||!r.n.trim())return;
+  const cols=r.c.split(',').map(x=>x.trim()).filter(Boolean).map((l,i)=>({k:'c'+i,label:l}));
+  if(!cols.length){toast('En az bir sütun girin');return;}
+  DB.datasets.push({id:'d'+Date.now(),name:r.n.trim(),cols,rows:[]});
+  await persist('datasets'); rDataset(); toast('✅ Tablo oluşturuldu — satırları düzenleyin');
+};
+window.dsSil=async function(id){
+  if(!(await mConfirm('Tablo silinsin mi?','Bu tabloyu kullanan ekran şablonları veriyi bulamaz.')))return;
+  DB.datasets=DB.datasets.filter(d=>d.id!==id); await persist('datasets'); rDataset();
+};
+window.dsSatir=function(id){
+  const d=DB.datasets.find(x=>x.id===id); if(!d)return;
+  const ov=$('mOv');
+  const ciz=()=>{
+    ov.innerHTML=`<div class="modal" style="width:min(680px,96vw);"><div class="mh">✎ ${esc(d.name)} — Satırlar</div>
+    <div class="mb" style="max-height:60vh;overflow:auto;">
+      <table style="width:100%;border-collapse:collapse;">
+        <tr>${d.cols.map(c=>`<th style="text-align:left;padding:6px;font-size:12px;color:var(--ink-soft,#888);">${esc(c.label)}</th>`).join('')}<th></th></tr>
+        ${(d.rows||[]).map((r,i)=>`<tr>${d.cols.map(c=>`<td style="padding:3px;"><input class="dsIn" data-i="${i}" data-k="${c.k}" value="${esc(String(r[c.k]??''))}" style="width:100%;"></td>`).join('')}
+          <td><button class="btn-err" style="padding:3px 9px;" onclick="dsRowSil('${id}',${i})">✕</button></td></tr>`).join('')}
+      </table>
+      <button class="btn2" style="margin-top:10px;" onclick="dsRowEkle('${id}')">+ Satır</button>
+    </div>
+    <div class="mf"><button class="btn2" onclick="mClose()">Vazgeç</button><button class="btn" onclick="dsKaydet('${id}')">💾 Kaydet ve Yayınla</button></div></div>`;
+    ov.style.display='flex';
+  };
+  window.__dsCiz=ciz; ciz();
+};
+window.dsRowEkle=function(id){ dsTopla(id); const d=DB.datasets.find(x=>x.id===id); d.rows.push({}); __dsCiz(); };
+window.dsRowSil=function(id,i){ dsTopla(id); const d=DB.datasets.find(x=>x.id===id); d.rows.splice(i,1); __dsCiz(); };
+function dsTopla(id){
+  const d=DB.datasets.find(x=>x.id===id);
+  document.querySelectorAll('.dsIn').forEach(inp=>{ d.rows[Number(inp.dataset.i)][inp.dataset.k]=inp.value; });
+}
+window.dsKaydet=async function(id){
+  dsTopla(id); await persist('datasets'); mClose(); rDataset();
+  toast('✅ Kaydedildi — bu tabloyu gösteren TÜM ekranlar ~10 sn içinde güncellenir');
+};
+window.dsWidgetEkle=async function(){
+  await ensureExtra();
+  if(!(DB.datasets||[]).length){toast('Önce Veri Tabloları sayfasından bir tablo oluşturun');return;}
+  const r=await mForm('📊 Veri Tablosu Şablonu',[
+    {k:'d',label:'Tablo',type:'select',options:DB.datasets.map(d=>({v:d.id,l:d.name}))},
+    {k:'b',label:'Ekran başlığı (boş=tablo adı)',value:''},
+    {k:'bg',label:'Arkaplan',type:'color',value:'#0B1020'},
+    {k:'c',label:'Yazı rengi',type:'color',value:'#FFFFFF'}
+  ],'Ekle');
+  if(!r)return;
+  const d=DB.datasets.find(x=>x.id===r.d);
+  DB.media.push({id:'m'+Date.now(),name:'Tablo: '+((r.b||'').trim()||d.name),type:'tpl_dataset',datasetId:r.d,baslik:(r.b||'').trim(),bg:r.bg,color:r.c,accent:'#FFD166'});
+  await persist('media'); rMedya(); toast('✅ Şablon eklendi — playlistlere koyabilirsiniz');
+};
+
+/* ═══ C) İSTATİSTİK PANOSU ═══ */
+const _rRap9=rRaporlar;
+rRaporlar=function(){ _rRap9();
+  const tb=document.querySelector('#main .topbar');
+  if(tb) tb.insertAdjacentHTML('afterend','<div class="card" id="grafKart" style="margin-bottom:16px;"><b>📈 Son 7 Gün</b><div id="grafIc" class="sub" style="margin-top:10px;">hesaplanıyor…</div></div>');
+  grafCiz();
+};
+async function grafCiz(){
+  const el=$('grafIc'); if(!el)return;
+  const gunler=[...Array(7)].map((_,i)=>{ const d=new Date(Date.now()-(6-i)*86400000); return d.toISOString().slice(0,10); });
+  const byDay={}, byMedia={}, byScreen={};
+  for(const s of DB.screens){
+    for(const g of gunler){
+      try{
+        const v=JSON.parse((await window.storage.get(K('pop:'+s.id+':'+g))).value)||{};
+        for(const mid in v){ const n=v[mid]||0;
+          byDay[g]=(byDay[g]||0)+n; byMedia[mid]=(byMedia[mid]||0)+n; byScreen[s.name]=(byScreen[s.name]||0)+n; }
+      }catch(e){}
+    }
+  }
+  const maxD=Math.max(1,...Object.values(byDay).concat([0]));
+  const bar=(v,max,renk)=>`<div style="background:${renk};height:10px;border-radius:5px;width:${Math.max(3,Math.round(v/max*100))}%;"></div>`;
+  const topM=Object.entries(byMedia).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const maxM=Math.max(1,...topM.map(x=>x[1]));
+  const topS=Object.entries(byScreen).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const maxS=Math.max(1,...topS.map(x=>x[1]));
+  el.innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;">
+    <div><b style="font-size:12px;">GÜNLÜK OYNATMA</b>${gunler.map(g=>`
+      <div style="display:grid;grid-template-columns:52px 1fr 40px;gap:8px;align-items:center;margin-top:7px;font-size:11.5px;">
+        <span>${g.slice(5)}</span>${bar(byDay[g]||0,maxD,'var(--acc,#5B7CFF)')}<b>${byDay[g]||0}</b></div>`).join('')}</div>
+    <div><b style="font-size:12px;">EN ÇOK OYNAYAN İÇERİK</b>${topM.map(([mid,n])=>{
+      const m=DB.media.find(x=>x.id===mid);
+      return `<div style="display:grid;grid-template-columns:1fr 40px;gap:8px;align-items:center;margin-top:7px;font-size:11.5px;">
+        <div><div style="margin-bottom:3px;">${esc(m?m.name:mid)}</div>${bar(n,maxM,'#22B573')}</div><b>${n}</b></div>`;}).join('')||'<div class="sub" style="margin-top:8px;">veri yok</div>'}</div>
+    <div><b style="font-size:12px;">EKRAN BAŞINA</b>${topS.map(([ad,n])=>`
+      <div style="display:grid;grid-template-columns:1fr 40px;gap:8px;align-items:center;margin-top:7px;font-size:11.5px;">
+        <div><div style="margin-bottom:3px;">${esc(ad)}</div>${bar(n,maxS,'#E8A34C')}</div><b>${n}</b></div>`).join('')||'<div class="sub" style="margin-top:8px;">veri yok</div>'}</div>
+  </div>`;
+}
+
+/* ═══ D) EKRAN SAĞLIĞI ═══ */
+function saglik(){
+  const off=DB.screens.filter(s=>!online(s));
+  const nb=document.querySelector('.nav button[data-s="ekranlar"]');
+  if(nb){
+    let b=nb.querySelector('.offB');
+    if(off.length){ if(!b){ nb.insertAdjacentHTML('beforeend',' <span class="offB" style="background:#E85D4A;color:#fff;border-radius:999px;padding:1px 7px;font-size:10.5px;font-weight:800;"></span>'); b=nb.querySelector('.offB'); } b.textContent=off.length; }
+    else if(b) b.remove();
+  }
+  const k=$('sagKart');
+  if(k){
+    k.innerHTML='<b>🖥️ Ekran Sağlığı</b>'+(off.length
+      ? `<div class="sub" style="margin-top:8px;color:#C0392B;">⚠️ ${off.length} ekran ÇEVRİMDIŞI:</div>`+off.map(s=>{
+          const p=pingCache[s.id]; const dk=p?Math.round((Date.now()-p.t)/60000):null;
+          return `<div class="row spread" style="margin-top:6px;font-size:12.5px;"><span>🔴 ${esc(s.name)}</span><span class="sub">${dk!==null?dk+' dk önce görüldü':'hiç bağlanmadı'}</span></div>`;}).join('')
+      : `<div class="sub" style="margin-top:8px;color:#16A34A;">✅ Tüm ekranlar çevrimiçi (${DB.screens.length}/${DB.screens.length})</div>`);
+  }
+}
+const _rGen9=rGenel;
+rGenel=function(){ _rGen9();
+  $('main').insertAdjacentHTML('beforeend','<div class="card" id="sagKart" style="margin-top:16px;"></div><div class="card" id="ydkKart" style="margin-top:16px;"><b>💾 Yedekleme</b><div class="sub" style="margin:6px 0 10px;">Tüm firma verisini (medya kayıtları, playlistler, ekranlar, kampanyalar, tablolar…) tek dosyada indirin; gerektiğinde geri yükleyin.</div><div class="row"><button class="btn2" onclick="yedekIndir()">💾 Yedek İndir</button><button class="btn2" onclick="$(\'ydkInp\').click()">📥 Geri Yükle</button><input type="file" id="ydkInp" accept=".json" style="display:none;" onchange="yedekYukle(this.files[0])"></div></div>');
+  saglik();
+};
+window.saglik=saglik;
+setInterval(saglik,15000);
+
+/* ═══ F) YEDEKLE / GERİ YÜKLE ═══ */
+const YDK_KEYS=['media','playlists','screens','walls','groups','users','campaigns','datasets','brand','acil'];
+window.yedekIndir=async function(){
+  const veri={};
+  for(const k of YDK_KEYS){
+    try{ veri[k]=(await window.storage.get(K(k))).value ?? null; }catch(e){ veri[k]=null; }
+  }
+  const paket={tur:'fmekran-yedek',surum:1,firma:F,tarih:new Date().toISOString(),veri};
+  const blob=new Blob([JSON.stringify(paket,null,1)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='fmekran-yedek-'+F+'-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('💾 Yedek indirildi — güvenli bir yere kaydedin');
+};
+window.yedekYukle=async function(file){
+  if(!file)return;
+  if(!yonetici()){toast('🔒 Yönetici yetkisi gerekir');return;}
+  let paket; try{ paket=JSON.parse(await file.text()); }catch(e){ toast('Dosya okunamadı'); return; }
+  if(!paket||paket.tur!=='fmekran-yedek'||!paket.veri){ toast('Bu bir FMEkran yedek dosyası değil'); return; }
+  if(!(await mConfirm('Yedek geri yüklensin mi?','MEVCUT veriler yedektekiyle DEĞİŞTİRİLİR. Bu işlem geri alınamaz.')))return;
+  await yedekUygula(paket);
+  toast('✅ Yedek geri yüklendi — sayfa yenileniyor'); setTimeout(()=>location.reload(),1200);
+};
+window.yedekUygula=async function(paket){
+  for(const k of YDK_KEYS){
+    if(paket.veri[k]!==null && paket.veri[k]!==undefined)
+      await window.storage.set(K(k), paket.veri[k]);
+  }
+};
+
+/* ═══ E) PLAYLIST KİLİDİ ═══ */
+window.plKilit=async function(id){
+  if(!yonetici()){toast('🔒 Kilidi yalnızca Yönetici değiştirir');return;}
+  const p=DB.playlists.find(x=>x.id===id); p.kilit=!p.kilit;
+  await persist('playlists'); rPlaylist();
+  toast(p.kilit?'🔒 Kilitlendi — Editörler düzenleyemez':'🔓 Kilit açıldı');
+};
+const _rPl9=rPlaylist;
+rPlaylist=function(){ _rPl9();
+  document.querySelectorAll('#main .card').forEach((c,i)=>{
+    const p=DB.playlists[i]; if(!p)return;
+    const row=c.querySelector('.row:last-child');
+    if(row) row.insertAdjacentHTML('beforeend',`<button class="btn2" title="${p.kilit?'Kilidi aç':'Editörlere kilitle'}" onclick="plKilit('${p.id}')">${p.kilit?'🔒':'🔓'}</button>`);
+    if(p.kilit && !yonetici()){
+      c.querySelectorAll('button').forEach(b=>{
+        const oc=b.getAttribute('onclick')||'';
+        if(/plTasi|plSure|plCikar|plSil|plAd|plMedya|plEkleI|plItem/.test(oc)) b.style.display='none';
+      });
+      c.insertAdjacentHTML('beforeend','<div class="sub" style="margin-top:6px;">🔒 Bu playlist kilitli — yalnızca Yönetici düzenler</div>');
+    }
+  });
+};
+
+})();
+</script>
+</body>
+</html>

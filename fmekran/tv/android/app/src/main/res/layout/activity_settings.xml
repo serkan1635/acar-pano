@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="32dp"
+    android:background="#0B1020"
+    android:gravity="center_horizontal">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="FMEKRAN"
+        android:textColor="#5B7CFF"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="8dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Ekran Ayarlari"
+        android:textColor="#9AA1BC"
+        android:textSize="16sp"
+        android:layout_marginBottom="32dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Sunucu adresi"
+        android:textColor="#FFFFFF"
+        android:textSize="14sp"
+        android:layout_marginBottom="4dp" />
+
+    <EditText
+        android:id="@+id/server_url"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:background="#141C36"
+        android:textColor="#FFFFFF"
+        android:textColorHint="#6A7190"
+        android:hint="https://ornek.com"
+        android:inputType="textUri"
+        android:padding="12dp"
+        android:textSize="16sp"
+        android:layout_marginBottom="12dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Kaydettikten sonra ekranda 6 haneli eslestirme kodu cikar. Kodu panelde Ekranlar - Ekran Ekle bolumune girin."
+        android:textColor="#6A7190"
+        android:textSize="13sp"
+        android:layout_marginBottom="28dp" />
+
+    <Button
+        android:id="@+id/save_button"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:text="KAYDET VE BASLAT"
+        android:textColor="#FFFFFF"
+        android:textStyle="bold"
+        android:backgroundTint="#5B7CFF"
+        android:layout_marginBottom="12dp" />
+
+    <Button
+        android:id="@+id/reset_button"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:text="ESLESTIRMEYI SIFIRLA"
+        android:textColor="#FFFFFF"
+        android:backgroundTint="#24305C"
+        android:layout_marginBottom="12dp" />
+
+    <Button
+        android:id="@+id/back_button"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:text="GERI DON"
+        android:textColor="#FFFFFF"
+        android:backgroundTint="#333333" />
+
+</LinearLayout>
