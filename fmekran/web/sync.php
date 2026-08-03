@@ -11,6 +11,11 @@
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
+/* TV uygulamalari (Tizen/webOS/Android) farkli origin'den istek atar */
+header('Access-Control-Allow-Origin: *');
+header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+header('Access-Control-Allow-Headers: Content-Type');
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') { http_response_code(204); exit; }
 
 $dir = __DIR__ . '/data';
 if (!is_dir($dir)) { @mkdir($dir, 0770, true); }

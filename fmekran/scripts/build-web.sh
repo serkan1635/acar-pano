@@ -10,7 +10,8 @@ rm -rf "$OUT" "$DIST/fmekran-public_html.zip"
 mkdir -p "$OUT"
 
 cp -r "$ROOT"/web/. "$OUT/"
-mkdir -p "$OUT/data" "$OUT/media"
+mkdir -p "$OUT/data" "$OUT/media" "$OUT/tv"
+cp -r "$ROOT"/tv/common/. "$OUT/tv/"
 find "$OUT" -name '.gitkeep' -delete
 
 cat > "$OUT/OKU-BENI.txt" <<'TXT'
@@ -31,6 +32,9 @@ FMEKRAN SIGNAGE - PAYLASIMLI HOSTING KURULUMU
       https://SUNUCU-ADRESINIZ/player.html       -> TV oynatici (eslestirme kodu)
 
 4) Ilk giris: superadmin / fmekran123  (hemen degistirin)
+
+4b) Tarayici tabanli TV launcher: https://SUNUCU-ADRESINIZ/tv/
+    (sunucu adresi girilir, ayni origin oldugu icin ek ayar gerekmez)
 
 5) TV'ler: player.html adresini TV tarayicisinda veya FMEkran TV
    uygulamasinda (Tizen/webOS/Android) acin, ekranda cikan 6 haneli kodu
