@@ -1,4 +1,11 @@
-AddType application/vnd.android.package-archive .apk
-<FilesMatch "\.apk$">
-    Header set Content-Disposition "attachment"
-</FilesMatch>
+DirectoryIndex index.html
+
+<IfModule mod_mime.c>
+    AddType application/vnd.android.package-archive .apk
+</IfModule>
+
+<IfModule mod_headers.c>
+    <FilesMatch "\.apk$">
+        Header set Content-Disposition "attachment"
+    </FilesMatch>
+</IfModule>
