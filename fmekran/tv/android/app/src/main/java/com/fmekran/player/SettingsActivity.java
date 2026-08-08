@@ -21,7 +21,8 @@ public class SettingsActivity extends AppCompatActivity {
 
         SharedPreferences prefs = getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE);
         serverInput = findViewById(R.id.server_url);
-        serverInput.setText(prefs.getString(MainActivity.KEY_SERVER, ""));
+        serverInput.setText(prefs.getString(MainActivity.KEY_SERVER,
+                getString(R.string.default_server)));
 
         Button save = findViewById(R.id.save_button);
         Button reset = findViewById(R.id.reset_button);

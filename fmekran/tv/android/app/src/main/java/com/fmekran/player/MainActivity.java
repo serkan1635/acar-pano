@@ -87,7 +87,8 @@ public class MainActivity extends AppCompatActivity {
 
     private String serverUrl() {
         SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
-        return prefs.getString(KEY_SERVER, "");
+        String server = prefs.getString(KEY_SERVER, "");
+        return server.isEmpty() ? getString(R.string.default_server) : server;
     }
 
     private void loadPlayer() {

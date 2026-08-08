@@ -57,7 +57,7 @@ Uygulamalar **yonlendiricidir**: sunucudaki `player.html` sayfasini tam ekran
 acar. Sistemi guncelledikten sonra TV uygulamalarini yeniden derlemek gerekmez.
 
 Ortak davranis:
-- Ilk acilista sunucu adresi sorulur (varsayilan `https://akran.aertieakran.net`).
+- Ilk acilista sunucu adresi sorulur (varsayilan `https://ekran.artiekran.net`).
 - Kaydedince TV'de 6 haneli eslestirme kodu cikar; kodu panelde
   **Ekranlar -> + Ekran Ekle** ile girin.
 - Ayarlar: Tizen/webOS'ta **GERI** tusu, Android'de **GERI tusunu basili tutun**.

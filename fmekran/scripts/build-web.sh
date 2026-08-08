@@ -14,6 +14,11 @@ mkdir -p "$OUT/data" "$OUT/media" "$OUT/tv"
 cp -r "$ROOT"/tv/common/. "$OUT/tv/"
 find "$OUT" -name '.gitkeep' -delete
 
+# Android APK varsa indirme sayfasinin yanina kopyalanir -> https://ADRES/apk/
+if [ -f "$DIST/FMEkranPlayer-debug.apk" ]; then
+  cp "$DIST/FMEkranPlayer-debug.apk" "$OUT/apk/FMEkranPlayer.apk"
+fi
+
 cat > "$OUT/OKU-BENI.txt" <<'TXT'
 FMEKRAN SIGNAGE - PAYLASIMLI HOSTING KURULUMU
 =============================================
@@ -35,6 +40,10 @@ FMEKRAN SIGNAGE - PAYLASIMLI HOSTING KURULUMU
 
 4b) Tarayici tabanli TV launcher: https://SUNUCU-ADRESINIZ/tv/
     (sunucu adresi girilir, ayni origin oldugu icin ek ayar gerekmez)
+
+4c) Android uygulamasi indirme sayfasi: https://SUNUCU-ADRESINIZ/apk/
+    APK'de sunucu adresi gomulu geldigi icin TV'de adres yazmak gerekmez;
+    uygulama acilinca dogrudan eslestirme kodu cikar.
 
 5) TV'ler: player.html adresini TV tarayicisinda veya FMEkran TV
    uygulamasinda (Tizen/webOS/Android) acin, ekranda cikan 6 haneli kodu

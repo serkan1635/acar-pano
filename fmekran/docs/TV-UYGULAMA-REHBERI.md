@@ -15,7 +15,7 @@ Ortak arayuz kaynagi: `tv/common/` (`index.html`, `js/launcher.js`, `css/launche
 
 ## Kullanici akisi
 
-1. Uygulamayi acin -> sunucu adresini girin (varsayilan `https://akran.aertieakran.net`).
+1. Uygulamayi acin -> sunucu adresini girin (varsayilan `https://ekran.artiekran.net`).
 2. **Baglantiyi test et** -> yesil yazi gorunce **Kaydet ve baslat**.
 3. TV'de 6 haneli kod cikar -> panelde **Ekranlar -> + Ekran Ekle** ile girin.
 4. Ekrana playlist atayin; TV ~10 saniyede yayina baslar.

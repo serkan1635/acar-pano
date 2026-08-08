@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">FMEkran Player</string>
+    <!-- Kurulu sunucu adresi: uygulama acilir acilmaz buraya baglanir, TV'de sadece eslestirme kodu cikar -->
+    <string name="default_server">https://ekran.artiekran.net</string>
 </resources>

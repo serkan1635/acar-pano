@@ -12,7 +12,7 @@
     var VERSION = '1.0.0';
     var HEALTH_INTERVAL = 30000;
     var RETRY_INTERVAL = 10000;
-    var DEFAULT_SERVER = 'https://akran.aertieakran.net';
+    var DEFAULT_SERVER = 'https://ekran.artiekran.net';
 
     var KEY = {
         ENTER: 13,
