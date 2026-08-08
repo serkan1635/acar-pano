@@ -49,9 +49,16 @@ FMEKRAN SIGNAGE - PAYLASIMLI HOSTING KURULUMU
    uygulamasinda (Tizen/webOS/Android) acin, ekranda cikan 6 haneli kodu
    panelde Ekranlar -> + Ekran Ekle bolumune girin.
 
+6) GERCEK ZAMANLI GUNCELLEME (istege bagli, VPS gerekir)
+   Panelde yapilan degisikligin ekranda ANINDA gorunmesi ve panelden
+   "ekrani yenile" komutu icin realtime sunucusunu kurun:
+      fmekran/realtime/deploy/kur.sh   +  nginx /rt/ proxy blogu
+   Ayrinti: fmekran/docs/GERCEK-ZAMANLI-KURULUM.md
+   Kurulmazsa sistem eskisi gibi yoklama ile calisir (10 sn gecikme).
+
 NOT: data/ klasoru .htaccess ile web erisimine kapatilmistir. Hosting
 Apache degilse (nginx vb.) data/ klasorunun disaridan okunmadigini
-mutlaka kontrol edin.
+mutlaka kontrol edin (nginx icin: location ^~ /data/ { deny all; }).
 TXT
 
 ( cd "$DIST" && zip -qr fmekran-public_html.zip public_html )

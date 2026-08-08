@@ -103,6 +103,8 @@ td{padding:11px 10px;border-bottom:1px solid var(--border);font-size:13px;vertic
 .rgKutu.ana{background:rgba(34,181,115,.28);border-color:var(--ok);}
 .rgTut{position:absolute;right:-6px;bottom:-6px;width:14px;height:14px;background:#fff;border:2px solid var(--acc);border-radius:4px;cursor:nwse-resize;}
 </style>
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<script src="js/realtime.js?v=2"></script>
 </head>
 <body>
 <div id="prog"></div>
@@ -198,7 +200,7 @@ if(!window.storage){
   window.storage={__server:null,
     async get(key){
       if(this.__server!==false){try{
-        const r=await fetch('sync.php?key='+encodeURIComponent(key),{cache:'no-store'});
+        const r=await fetch('sync.php?key='+encodeURIComponent(key)+'&_='+Date.now(),{cache:'no-store'});
         if(r.ok){const j=await r.json();this.__server=true;
           if(typeof j.value==='string'){try{localStorage.setItem(key,j.value);}catch(e){} return{key,value:j.value};}}
         else if(this.__server===null)this.__server=false;
@@ -284,6 +286,7 @@ function girisApp(fr){
   $('saDonBtn').style.display=isSuper?'':'none';
   go('genel');
   startPing();
+  startRealtimePanel();
 }
 function cikis(){ currentUser=null; F=null; $('app').style.display='none'; if(isSuper){openSA();}else{$('login').style.display='flex';$('loginPass').value='';} }
 
@@ -356,6 +359,35 @@ async function saGir(id){
   girisApp(fr); toast('📡 '+fr.name+' paneline girildi');
 }
 
+/* ══════════ GERÇEK ZAMANLI KANAL ══════════
+   Ekran durumu ve veri değişiklikleri WebSocket ile anında gelir; kanal yoksa
+   FMRT sürüm yoklamasına düşer, 15 sn'lik ping döngüsü yedek olarak kalır. */
+let rtState={};
+function startRealtimePanel(){
+  if(typeof FMRT==='undefined' || !F) return;
+  rtState={};
+  FMRT.start({ role:'panel', firm:F,
+    onChange: async (key)=>{
+      const n=key.split(':').pop();
+      if(!['media','playlists','screens','walls','users','groups'].includes(n)) return;
+      try{ DB[n]=JSON.parse((await window.storage.get(K(n))).value); render(); }catch(e){}
+    },
+    onStatus: (s)=>{
+      if(s.screens) s.screens.forEach(st=>{ if(st.screenId) rtState[st.screenId]=st; });
+      if(s.screen && s.screen.screenId) rtState[s.screen.screenId]=s.screen;
+      if((s.screens||s.screen) && (cur==='ekranlar'||cur==='genel')) render();
+    }
+  });
+}
+/* Panelden ekrana komut: yenile / yeniden başlat / eşleştirmeyi sıfırla */
+async function ekranKomut(screenId, action){
+  if(typeof FMRT==='undefined') return;
+  try{
+    const r=await FMRT.command(F, screenId, action);
+    toast(r && r.delivered ? '📡 Komut ekrana iletildi' : '🕓 Ekran çevrimdışı — komut kuyruğa alındı');
+  }catch(e){ toast('Komut gönderilemedi'); }
+}
+
 /* ══════════ FİRMA PANELİ ══════════ */
 let cur='genel', pingIv=null, pingCache={};
 function go(s){ cur=s; document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.s===s)); render(); }
@@ -366,7 +398,11 @@ async function cekPing(){
     try{ pingCache[s.id]=JSON.parse((await window.storage.get(K('ping:'+s.id))).value); }catch(e){ pingCache[s.id]=null; }
   }
 }
-const online=s=>{ const p=pingCache[s.id]; return p&&(Date.now()-p.t<90000); };
+const online=s=>{
+  const r=rtState[s.id];
+  if(r && r.online) return true;
+  const p=pingCache[s.id]; return !!(p&&(Date.now()-p.t<90000));
+};
 
 /* — GENEL — */
 function rGenel(){
@@ -1090,16 +1126,19 @@ function rEkranlar(){
     const lt=LAYOUT_META[s.layoutType||'tam'];
     const anaPl=DB.playlists.find(p=>p.id===((s.regionPl&&s.regionPl.main)||s.playlistId));
     const pg=pingCache[s.id];
+    const rt=rtState[s.id];
     return `<tr>
       <td><span class="tag ${online(s)?'tag-on':'tag-off'}">${online(s)?'● ONLINE':'○ OFFLINE'}</span></td>
       <td><b>${esc(s.name)}</b></td>
-      <td class="sub">${pg?pg.w+'×'+pg.h:'—'}</td>
+      <td class="sub">${(rt&&rt.w)?rt.w+'×'+rt.h:(pg?pg.w+'×'+pg.h:'—')}${(rt&&rt.nowPlaying)?'<br><span style="font-size:11px;">▶ '+esc(rt.nowPlaying)+'</span>':''}</td>
       <td>${w?'<span class="tag tag-t">🧱 '+esc(w.name)+' · P'+((s.wallCell||0)+1)+'</span>':'<span class="sub">—</span>'}</td>
       <td>${w?'<span class="sub">duvardan yayın</span>':`<span class="tag tag-t">${lt.ic} ${lt.ad}</span> ${anaPl?'<span class="sub">· '+esc(anaPl.name)+'</span>':'<span class="sub">· playlist yok</span>'}`}</td>
       <td class="sub">${(s.rules||[]).length? (s.rules.length+' kural'):'—'}</td>
       <td style="text-align:right;white-space:nowrap;">
         ${!w?`<button class="btn2" onclick="yerlesim('${s.id}')">◫ Yerleşim</button>
         <button class="btn2" onclick="zamanlama('${s.id}','screens')">⏰</button>`:''}
+        <button class="btn2" title="Ekranı hemen yenile" onclick="ekranKomut('${s.id}','refresh')">↻</button>
+        <button class="btn2" title="Ekranı yeniden başlat" onclick="ekranKomut('${s.id}','reload')">⏻</button>
         <button class="btn2" onclick="ekranAd('${s.id}')">✎</button>
         <button class="btn-err" onclick="ekranSil('${s.id}')">Sil</button>
       </td></tr>`;

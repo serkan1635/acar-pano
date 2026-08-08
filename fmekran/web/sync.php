@@ -28,6 +28,20 @@ function keyfile($k) {
     return str_replace(':', '__', $s) . '.json';
 }
 
+/* Gercek zamanli sunucuya (realtime/server.js) degisiklik haberi verir.
+   Sunucu yoksa sessizce atlanir; panel/player yoklamayla calismaya devam eder. */
+function rt_notify($key) {
+    $port = getenv('FMEKRAN_RT_PORT') ?: '8090';
+    $sock = @fsockopen('127.0.0.1', (int)$port, $errno, $errstr, 0.2);
+    if (!$sock) return;
+    $payload = json_encode(['key' => $key, 'rev' => round(microtime(true) * 1000)]);
+    $request = "POST /rt/notify HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/json\r\n"
+             . 'Content-Length: ' . strlen($payload) . "\r\nConnection: close\r\n\r\n" . $payload;
+    stream_set_timeout($sock, 0, 200000);
+    @fwrite($sock, $request);
+    @fclose($sock);
+}
+
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
 if ($method === 'GET' && isset($_GET['time'])) { echo json_encode(['now'=>round(microtime(true)*1000)]); exit; }
@@ -55,6 +69,7 @@ if ($method === 'POST') {
         @unlink($tmp);
         http_response_code(500); echo '{"error":"yazma hatasi"}'; exit;
     }
+    rt_notify($key);
     echo json_encode(['ok'=>true, 'key'=>$key]);
     exit;
 }
