@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FMEkran Player</title>
+<link rel="stylesheet" href="css/launcher.css">
+</head>
+<body>
+<div id="splash" class="screen">
+    <div class="logo">FMEKRAN</div>
+    <div class="muted" id="splashText">Sunucuya baglaniliyor...</div>
+</div>
+
+<iframe id="player" allow="autoplay; fullscreen" allowfullscreen></iframe>
+
+<div id="offline" class="badge">Baglanti yok - yeniden deneniyor</div>
+
+<div id="setup" class="screen">
+    <div class="panel">
+        <div class="logo small">FMEKRAN</div>
+        <h1>Ekran Ayarlari</h1>
+        <label for="server">Sunucu adresi</label>
+        <input id="server" type="url" placeholder="https://ornek.com" autocomplete="off">
+        <p class="hint">Panelin adresini yazin. Kaydettikten sonra TV'de 6 haneli eslestirme kodu cikar; kodu panelde <b>Ekranlar &rarr; + Ekran Ekle</b> ile girin.</p>
+        <div class="row">
+            <button id="testBtn" class="btn2">Baglantiyi test et</button>
+            <button id="saveBtn" class="btn">Kaydet ve baslat</button>
+        </div>
+        <div id="testResult" class="result"></div>
+        <div class="row">
+            <button id="resetBtn" class="btn2">Eslestirmeyi sifirla</button>
+        </div>
+        <div class="foot">
+            <span id="deviceInfo"></span>
+            <span id="versionInfo"></span>
+        </div>
+    </div>
+</div>
+
+<script src="js/launcher.js"></script>
+</body>
+</html>

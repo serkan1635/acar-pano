@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FMEkran Player</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;cursor:none;}
+  #stage{position:absolute;inset:0;background:#000;overflow:hidden;}
+  .slice-wrap{position:absolute;inset:0;overflow:hidden;}
+  .slice-media{position:absolute;display:block;border:0;}
+  .full-media{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border:0;background:#000;}
+  .full-cover{object-fit:cover;}
+  /* Eşleştirme ekranı */
+  #pair{position:absolute;inset:0;background:linear-gradient(150deg,#0B1020,#141C36);display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:5vh;}
+  #pair .logo{font-size:3.2vh;font-weight:800;letter-spacing:.06em;opacity:.85;}
+  #pair .logo span{color:#5B7CFF;}
+  #pair h1{font-size:2.6vh;font-weight:500;opacity:.6;margin:3vh 0 2vh;}
+  #pair .code{font-size:13vh;font-weight:900;letter-spacing:.18em;background:rgba(91,124,255,.12);border:2px solid rgba(91,124,255,.5);border-radius:2.5vh;padding:2vh 5vh;font-variant-numeric:tabular-nums;}
+  #pair .hint{margin-top:3.5vh;font-size:2vh;opacity:.45;line-height:1.6;}
+  #pair .dot{display:inline-block;width:1.2vh;height:1.2vh;border-radius:50%;background:#4ADE80;margin-right:1vh;animation:blink 1.4s infinite;}
+  @keyframes blink{50%{opacity:.25;}}
+  /* Şablonlar */
+  .tpl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6vh;}
+  .tpl-clock .saat{font-size:22vh;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.02em;}
+  .tpl-clock .tarih{font-size:5vh;font-weight:500;opacity:.75;margin-top:1.5vh;text-transform:capitalize;}
+  .tpl-duyuru .metin{font-size:8vh;font-weight:800;line-height:1.35;max-width:88vw;word-wrap:break-word;}
+  #fsHint{position:absolute;bottom:3vh;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.65);color:#fff;padding:1.4vh 3vh;border-radius:100vh;font-size:1.9vh;display:none;z-index:50;}
+  #offline{position:absolute;top:2vh;right:2vh;background:rgba(220,60,60,.85);color:#fff;padding:.8vh 1.8vh;border-radius:100vh;font-size:1.6vh;display:none;z-index:50;}
+
+  /* Faz 2: bölgeler + kayan yazı */
+  .region{position:absolute;overflow:hidden;background:#000;}
+  .tpl-ticker{position:absolute;inset:0;display:flex;align-items:center;overflow:hidden;}
+  .tk{white-space:nowrap;font-weight:800;will-change:transform;animation:tkmove linear infinite;padding-left:100%;display:inline-block;}
+  @keyframes tkmove{from{transform:translateX(0);}to{transform:translateX(-100%);}}
+  /* Faz 6: katmanlı geçişler */
+  .layer{position:absolute;inset:0;overflow:hidden;}
+  .fx-fade{animation:fxfade .55s ease both;}
+  @keyframes fxfade{from{opacity:0;}to{opacity:1;}}
+  .fx-slide{animation:fxslide .5s cubic-bezier(.22,.8,.3,1) both;}
+  @keyframes fxslide{from{transform:translateX(6%);opacity:0;}to{transform:none;opacity:1;}}
+  .acil{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6vh;gap:3vh;}
+  .acil .ac-ikon{font-size:11vh;animation:acblink 1.1s infinite;}
+  @keyframes acblink{50%{opacity:.35;}}
+  .acil .ac-metin{font-size:8.5vh;font-weight:900;line-height:1.3;max-width:90vw;}
+</style>
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<script src="js/realtime.js?v=2"></script>
+</head>
+<body>
+<div id="stage"></div>
+<div id="pair">
+  <div class="logo">FM<span>EKRAN</span></div>
+  <h1>Bu ekranı bağlamak için yönetim panelinde <b>Ekranlar → + Ekran Ekle</b> deyip kodu girin:</h1>
+  <div class="code" id="pairCode">------</div>
+  <div class="hint"><span class="dot"></span>Eşleştirme bekleniyor · Kod her 10 dakikada yenilenir<br>Sunucu: <span id="srvInfo"></span></div>
+</div>
+<div id="fsHint">Tam ekran için ekrana dokunun / OK tuşuna basın</div>
+<div id="offline">⚠ Bağlantı yok — son yayın oynatılıyor</div>
+
+<script>
+/* ═══════════════ FMEKRAN PLAYER ═══════════════
+   - Eşleştirme koduyla panele bağlanır
+   - Yayını sunucudan çeker, 10 sn'de bir günceller
+   - Video Wall: kendi dilimini gösterir (görsel=hazır parça, video/YT=CSS dilim)
+   - Tüm wall ekranları sunucu saatiyle SENKRON oynar  */
+
+const $ = id => document.getElementById(id);
+const LSK = 'fmekran_player';
+let CFG = null;            // {firm, screenId}
+let timeOffset = 0;        // sunucuSaat - lokalSaat
+let screens=[], playlists=[], walls=[], media=[];
+let myScreen=null, myWall=null, myCell=0;
+let regState = {};
+let lastMain = null;
+let PREVIEW = null;   // panel önizleme kipi
+let ACIL = null;      // acil durum yayını
+let groupsData = [];
+let campaignsData = [];
+let datasetsData = [];   // ana bölgede şu an oynayan (panel canlı izleme)
+let firmBrand = null;
+let lastGood = null;       // çevrimdışı yedek
+
+/* ── sunucu veri erişimi ── */
+async function sGet(key){
+  /* _=zaman: aradaki vekil sunucu (nginx/CDN) yaniti onbellege alamasin */
+  const r = await fetch('sync.php?key='+encodeURIComponent(key)+'&_='+Date.now(), {cache:'no-store'});
+  if(!r.ok) throw new Error('http '+r.status);
+  const j = await r.json();
+  return (typeof j.value==='string') ? JSON.parse(j.value) : null;
+}
+async function sSet(key, obj){
+  await fetch('sync.php', {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({key, value: JSON.stringify(obj)})});
+}
+async function syncTime(){
+  try{
+    const t0=Date.now();
+    const r=await fetch('sync.php?time=1&_='+Date.now(),{cache:'no-store'}); const j=await r.json();
+    const t1=Date.now();
+    timeOffset = j.now - (t0+t1)/2;
+  }catch(e){}
+}
+const now = () => Date.now() + timeOffset;
+
+/* ── Wall dilim matematiği (panel ile birebir aynı) ── */
+function computeTileRects(srcW, srcH, rows, cols, bezelPct){
+  const b = (bezelPct||0)/100;
+  const cellW = srcW / (cols + (cols-1)*b), gapX = cellW*b;
+  const cellH = srcH / (rows + (rows-1)*b), gapY = cellH*b;
+  const rects=[];
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++)
+    rects.push({x:Math.round(c*(cellW+gapX)), y:Math.round(r*(cellH+gapY)), w:Math.round(cellW), h:Math.round(cellH), row:r, col:c});
+  return rects;
+}
+
+/* ═══════════ EŞLEŞTİRME ═══════════ */
+function randCode(){ const A='ABCDEFGHJKLMNPRSTUVYZ23456789'; let s=''; for(let i=0;i<6;i++) s+=A[Math.floor(Math.random()*A.length)]; return s; }
+let pairKey=null, pairTimer=null;
+async function startPairing(){
+  $('pair').style.display='flex';
+  $('srvInfo').textContent = location.host || 'YOK';
+  if(location.protocol==='file:'){
+    $('pairCode').textContent='HATA';
+    $('pairCode').style.fontSize='6vh';
+    document.querySelector('#pair h1').innerHTML='⚠️ Bu sayfa <b>dosyadan</b> (çift tık) açılmış — sunucu yok, eşleştirme çalışmaz.<br><br>Doğrusu: lokal-baslat çalıştırın ve tarayıcıya şunu yazın:<br><b style="color:#5B7CFF">http://localhost:8080/player.html</b><br>(başka cihazdan: http://PC-IP:8080/player.html)';
+    return;
+  }
+  const code = randCode();
+  pairKey = 'ds:pair:'+code;
+  $('pairCode').textContent = code.slice(0,3)+' '+code.slice(3);
+  try{
+    await sSet(pairKey, {t: now(), device: navigator.userAgent.slice(0,80)});
+    const geri = await sGet(pairKey);           // yazıldı mı doğrula
+    if(!geri) throw new Error('dogrulama');
+  }catch(e){
+    $('pairCode').textContent='HATA';
+    $('pairCode').style.fontSize='6vh';
+    document.querySelector('#pair h1').innerHTML='⚠️ Sunucuya (sync.php) ulaşılamıyor — kod üretilemedi.<br>Adresin <b>http://</b> ile başladığından ve sunucunun (lokal-baslat / kurulum) çalıştığından emin olun.<br>10 sn sonra tekrar denenecek…';
+    setTimeout(startPairing, 10000);
+    return;
+  }
+  const started = Date.now();
+  pairTimer = setInterval(async ()=>{
+    try{
+      const p = await sGet(pairKey);
+      if(p && p.assigned){
+        clearInterval(pairTimer);
+        CFG = {firm:p.assigned.firm, screenId:p.assigned.screenId};
+        localStorage.setItem(LSK, JSON.stringify(CFG));
+        $('pair').style.display='none';
+        boot();
+      }
+    }catch(e){}
+    if(Date.now()-started > 10*60*1000){ clearInterval(pairTimer); startPairing(); } // kodu tazele
+  }, 3000);
+}
+
+/* ═══════════ VERİ ÇEKME ═══════════ */
+async function pullConfig(){
+  try{
+    const F = CFG.firm;
+    screens   = await sGet('ds:'+F+':screens')   || [];
+    playlists = await sGet('ds:'+F+':playlists') || [];
+    walls     = await sGet('ds:'+F+':walls')     || [];
+    try{ firmBrand = await sGet('ds:'+F+':brand'); }catch(e){ firmBrand=null; }
+    try{ ACIL = await sGet('ds:'+F+':acil'); }catch(e){ ACIL=null; }
+    try{ groupsData = await sGet('ds:'+F+':groups') || []; }catch(e){ groupsData=[]; }
+    try{ campaignsData = await sGet('ds:'+F+':campaigns') || []; }catch(e){ campaignsData=[]; }
+    try{ datasetsData = await sGet('ds:'+F+':datasets') || []; }catch(e){ datasetsData=[]; }
+    // kampanyalar → sanal playlist (mevcut motor hiç değişmeden çalar)
+    playlists = playlists.filter(p=>!String(p.id).startsWith('__camp:'));
+    campaignsData.forEach(c=>{
+      if(c.active===false || !c.playlistIds || !c.playlistIds.length) return;
+      const items = c.playlistIds.flatMap(pid=>{ const p=playlists.find(x=>x.id===pid); return p?p.items:[]; });
+      if(items.length) playlists.push({id:'__camp:'+c.id, name:'📣 '+c.name, items});
+    });
+    media     = await sGet('ds:'+F+':media')     || [];
+    myScreen = screens.find(s=>s.id===CFG.screenId) || null;
+    if(PREVIEW){
+      if(!myScreen) myScreen = {id:'__pv',name:'Önizleme',playlistId:PREVIEW.playlistId||null,wallId:null,wallCell:0,rules:[],anchor:0,fit:'contain',layoutType:'tam',regionPl:{main:PREVIEW.playlistId||null}};
+      else myScreen = Object.assign({}, myScreen);
+      if(PREVIEW.wallId){ myScreen.wallId=PREVIEW.wallId; myScreen.wallCell=PREVIEW.cell||0; }
+    } else if(!myScreen){ // panelden silinmiş → eşleştirmeye dön
+      localStorage.removeItem(LSK); CFG=null; location.reload(); return;
+    }
+    myWall = myScreen.wallId ? walls.find(w=>w.id===myScreen.wallId) : null;
+    myCell = myScreen.wallCell || 0;
+    buildRegions();
+    lastGood = {screens,playlists,walls,media};
+    localStorage.setItem(LSK+'_cache', JSON.stringify(lastGood));
+    $('offline').style.display='none';
+  }catch(e){
+    $('offline').style.display='block';
+    if(!lastGood){
+      try{ lastGood = JSON.parse(localStorage.getItem(LSK+'_cache')); }catch(_){}
+      if(lastGood){ ({screens,playlists,walls,media}=lastGood);
+        myScreen=screens.find(s=>s.id===CFG.screenId); myWall=myScreen&&myScreen.wallId?walls.find(w=>w.id===myScreen.wallId):null;
+        myCell=myScreen?(myScreen.wallCell||0):0; buildRegions(); }
+    }
+  }
+}
+/* Zamanlama: kural varsa ve saat uyuyorsa kuralın playlisti, yoksa varsayılan */
+function kampanyaPl(){
+  if(!myScreen || myWall || !myScreen.campaignId) return null;
+  const c = campaignsData.find(x=>x.id===myScreen.campaignId);
+  if(!c || c.active===false) return null;
+  const vid = '__camp:'+c.id;
+  return playlists.some(p=>p.id===vid) ? vid : null;
+}
+function aktifPlaylistId(regionKey){
+  const sahip = myWall || myScreen;
+  if(!sahip) return null;
+  if(!myWall && regionKey && regionKey!=='main'){
+    if(myScreen.layoutType==='ozel'){
+      const cr=(myScreen.customRegions||[]).find(r=>r.k===regionKey);
+      return (cr && cr.playlistId) || null;
+    }
+    return (myScreen.regionPl||{})[regionKey] || null;
+  }
+  const rules = sahip.rules || [];
+  const d = new Date(now());
+  const gun = d.getDay()===0 ? 7 : d.getDay(); // 1=Pzt..7=Paz
+  const hhmm = ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+  const bugun = d.toISOString().slice(0,10);
+  for(const r of rules){
+    if(r.dFrom && bugun < r.dFrom) continue;   // tarih aralığı (tek seferlik/kampanya)
+    if(r.dTo && bugun > r.dTo) continue;
+    if(r.days && r.days.includes(gun) && r.start<=hhmm && hhmm<r.end && r.playlistId) return r.playlistId;
+  }
+  if(myWall) return sahip.playlistId || null;
+  const kamp = kampanyaPl();
+  if(myScreen.layoutType==='ozel'){
+    const cr=(myScreen.customRegions||[]).find(r=>r.k==='main');
+    if(cr) return kamp || cr.playlistId || null;
+  }
+  return kamp || (myScreen.regionPl&&myScreen.regionPl.main) || sahip.playlistId || null;
+}
+
+async function ping(){
+  if(PREVIEW || !CFG || !myScreen) return;
+  try{ await sSet('ds:'+CFG.firm+':ping:'+CFG.screenId, {t: now(), w: screen.width, h: screen.height, simdi: lastMain, ver:'v9', ua:navigator.userAgent.slice(0,60)}); }catch(e){}
+}
+
+/* ═══════════ OYNATMA MOTORU ═══════════
+   Zaman çizelgesi sunucu saatine sabitlenir: (now-anchor) % döngü
+   → aynı wall'daki tüm ekranlar aynı anda aynı içeriğe geçer. */
+function schedule(pl){
+  if(!pl || !pl.items || !pl.items.length) return null;
+  const items = pl.items.filter(it=>media.find(m=>m.id===it.mediaId));
+  if(!items.length) return null;
+  const durs = items.map(it=>Math.max(3,(it.duration||10)));
+  const cycle = durs.reduce((a,b)=>a+b,0)*1000;
+  const anchor = (myWall && myWall.syncEpoch) || myScreen.anchor || 0;
+  let pos = ((now()-anchor) % cycle + cycle) % cycle;
+  for(let i=0;i<items.length;i++){
+    const d = durs[i]*1000;
+    if(pos < d) return {item:items[i], idx:i, offsetMs:pos, durMs:d};
+    pos -= d;
+  }
+  return {item:items[0], idx:0, offsetMs:0, durMs:durs[0]*1000};
+}
+
+/* ── Bölge düzenleri (Xibo tarzı yerleşimler) ── */
+const LAYOUTS = {
+  tam:     [{k:'main',css:'left:0;top:0;width:100%;height:100%;'}],
+  yan:     [{k:'main',css:'left:0;top:0;width:75%;height:100%;'},
+            {k:'side',css:'left:75%;top:0;width:25%;height:100%;'}],
+  lbar:    [{k:'main',css:'left:0;top:0;width:75%;height:75%;'},
+            {k:'side',css:'left:75%;top:0;width:25%;height:100%;'},
+            {k:'bottom',css:'left:0;top:75%;width:75%;height:25%;'}],
+  altbant: [{k:'main',css:'left:0;top:0;width:100%;height:88%;'},
+            {k:'bottom',css:'left:0;top:88%;width:100%;height:12%;'}]
+};
+let REGIONS = [];
+function buildRegions(){
+  const lt = (myWall || !myScreen) ? 'tam' : (myScreen.layoutType||'tam');
+  let defs;
+  if(lt==='ozel' && myScreen.customRegions && myScreen.customRegions.length){
+    defs = myScreen.customRegions.map(r=>({k:r.k, css:'left:'+r.x+'%;top:'+r.y+'%;width:'+r.w+'%;height:'+r.h+'%;'}));
+  } else defs = LAYOUTS[lt] || LAYOUTS.tam;
+  REGIONS = defs.map(d=>({k:d.k, css:d.css, playlist: playlists.find(p=>p.id===aktifPlaylistId(d.k))||null}));
+  const st=document.getElementById('stage');
+  const want = lt+':'+REGIONS.map(r=>r.playlist?r.playlist.id:'-').join(',');
+  if(st.dataset.rg!==want){
+    st.dataset.rg=want; st.innerHTML='';
+    for(const r of REGIONS){ const d=document.createElement('div'); d.className='region'; d.id='rg_'+r.k; d.style.cssText=r.css; st.appendChild(d); }
+    regState={};
+  }
+}
+function acilGecerli(){
+  if(!ACIL || !ACIL.active || !myScreen) return false;
+  if(ACIL.mode==='group'){
+    const g = groupsData.find(x=>x.id===ACIL.groupId);
+    return !!(g && g.screenIds && g.screenIds.includes(myScreen.id));
+  }
+  return true;   // tüm ekranlar
+}
+function yayinDurdu(){
+  if(!myScreen) return false;
+  if(myScreen.durum==='stop') return 'stop';
+  const u = myScreen.uyku;
+  if(u && u.start && u.end){
+    const d=new Date(now());
+    const hhmm=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+    const gece = u.start > u.end;   // 23:00→07:00 gibi gece aşan aralık
+    if(gece ? (hhmm>=u.start || hhmm<u.end) : (hhmm>=u.start && hhmm<u.end)) return 'uyku';
+  }
+  return false;
+}
+function tick(){
+  const dur = PREVIEW ? false : yayinDurdu();
+  if(dur){
+    if(regState.__dur!==dur){
+      regState={__dur:dur};
+      const st=$('stage'); st.dataset.rg='__dur';
+      st.innerHTML = dur==='uyku'
+        ? '<div style="position:absolute;inset:0;background:#000;"></div>'
+        : '<div style="position:absolute;inset:0;background:#000;display:flex;align-items:flex-end;justify-content:flex-end;padding:2vh;"><span style="color:rgba(255,255,255,.18);font-size:1.6vh;">⏸ yayın panelden durduruldu</span></div>';
+    }
+    return;
+  } else if(regState.__dur){ regState={}; $('stage').dataset.rg=''; buildRegions(); }
+  if(acilGecerli()){
+    if(regState.__acil !== ACIL.ts){
+      regState = {__acil: ACIL.ts};
+      const st=$('stage'); st.dataset.rg='__acil'; 
+      st.innerHTML = '<div class="acil" style="background:'+esc(ACIL.bg||'#C0392B')+';color:'+esc(ACIL.color||'#fff')+';"><div class="ac-ikon">🚨</div><div class="ac-metin">'+esc(ACIL.text||'')+'</div></div>';
+    }
+    return;
+  } else if(regState.__acil){ regState={}; const st=$('stage'); st.dataset.rg=''; buildRegions(); }
+  if(!REGIONS.length) buildRegions();
+  for(const r of REGIONS){
+    const host=document.getElementById('rg_'+r.k); if(!host) continue;
+    const s = schedule(r.playlist);
+    if(!s){ if(regState[r.k]!=='bos'){ regState[r.k]='bos'; bosEkran(host, r.k==='main'); } continue; }
+    const key = s.item.mediaId + '#' + s.idx;
+    if(key !== regState[r.k]){ regState[r.k]=key; renderItem(host, s, r.k); }
+    else {
+      const v = host.lastElementChild && host.lastElementChild.querySelector('video');
+      if(v && v.duration){
+        const hedef = (s.offsetMs/1000) % v.duration;
+        if(Math.abs(v.currentTime - hedef) > 0.6){ try{ v.currentTime = hedef; }catch(e){} }
+      }
+    }
+  }
+}
+function bosEkran(host, ana){
+  const marka = (firmBrand&&firmBrand.name) ? esc(firmBrand.name) : 'FM<span style="color:#5B7CFF">EKRAN</span>';
+  host.innerHTML = ana ? '<div class="tpl" style="color:#fff;background:#0B1020;"><div style="font-size:5vh;font-weight:800;opacity:.85;">'+marka+'</div><div style="font-size:2.4vh;opacity:.45;margin-top:2vh;">'+(myScreen?esc(myScreen.name):'')+' · Yayın bekleniyor — panelden playlist atayın</div></div>' : '';
+}
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* İçeriği bölgeye bas — wall ise sadece kendi dilimini */
+let popLocal = {};   // mediaId → bu cihazda birikmiş oynatma sayısı
+function popKaydet(mid){ if(PREVIEW) return; popLocal[mid]=(popLocal[mid]||0)+1; }
+async function popGonder(){
+  const ids=Object.keys(popLocal); if(!ids.length||!CFG||!myScreen) return;
+  const gun=new Date(now()).toISOString().slice(0,10);
+  const key='ds:'+CFG.firm+':pop:'+CFG.screenId+':'+gun;
+  const gonderilecek=popLocal; popLocal={};
+  try{
+    let mevcut={}; try{ mevcut=(await sGet(key))||{}; }catch(e){}
+    for(const id of Object.keys(gonderilecek)) mevcut[id]=(mevcut[id]||0)+gonderilecek[id];
+    await sSet(key, mevcut);
+  }catch(e){ for(const id of Object.keys(gonderilecek)) popLocal[id]=(popLocal[id]||0)+gonderilecek[id]; }  // gidemedi → geri koy
+}
+function renderItem(host, s, regionKey){
+  const fx = (myScreen && myScreen.fx) || 'fade';
+  const layer = document.createElement('div');
+  layer.className = 'layer';
+  renderInto(layer, s, regionKey);
+  const eski = [...host.children];
+  host.appendChild(layer);
+  if(fx === 'none'){ eski.forEach(e=>e.remove()); }
+  else {
+    layer.classList.add(fx==='slide' ? 'fx-slide' : 'fx-fade');
+    setTimeout(()=>{ eski.forEach(e=>{ if(e!==layer) e.remove(); }); }, 700);
+  }
+}
+function renderInto(st, s, regionKey){
+  const m = media.find(x=>x.id===s.item.mediaId);
+  st.innerHTML='';
+  if(!m) return;
+  popKaydet(m.id);
+  if(regionKey==='main'){
+    lastMain = {n:m.name, t:m.type};
+    if(typeof FMRT!=='undefined') FMRT.setNowPlaying(m.name);   // panelde canlı izleme
+  }
+  const wall = (regionKey==='main') ? myWall : null;
+  const layoutKey = wall ? (wall.rows+'x'+wall.cols+'@'+(wall.bezel||0)) : null;
+
+  /* 1) GÖRSEL */
+  if(m.type==='image'){
+    if(wall && m.tiles && m.tiles[layoutKey] && m.tiles[layoutKey][myCell]){
+      // kayıpsız hazır parça — panel render etmişti
+      st.innerHTML = '<img class="full-media full-cover" src="'+esc(m.tiles[layoutKey][myCell])+'">';
+    } else if(wall){
+      cssSlice(st, '<img class="slice-media" src="'+esc(m.url)+'">');
+    } else {
+      st.innerHTML = '<img class="full-media'+(myScreen.fit==='cover'?' full-cover':'')+'" src="'+esc(m.url)+'">';
+    }
+    return;
+  }
+  /* 2) VIDEO */
+  if(m.type==='video'){
+    const off = (s.offsetMs/1000).toFixed(2);
+    const vTag = '<video class="'+(wall?'slice-media':'full-media'+(myScreen.fit==='cover'?' full-cover':''))+'" src="'+esc(m.url)+'" autoplay muted loop playsinline></video>';
+    if(wall) cssSlice(st, vTag); else st.innerHTML = vTag;
+    const v = st.querySelector('video');
+    v.addEventListener('loadedmetadata', ()=>{ try{ v.currentTime = off % v.duration; }catch(e){} }, {once:true});
+    return;
+  }
+  /* 3) YOUTUBE */
+  if(m.type==='youtube'){
+    const start = Math.floor(s.offsetMs/1000);
+    const src = 'https://www.youtube.com/embed/'+esc(m.ytId)+'?autoplay=1&mute=1&controls=0&loop=1&playlist='+esc(m.ytId)+'&start='+start+'&rel=0&modestbranding=1&playsinline=1';
+    const tag = '<iframe class="'+(wall?'slice-media':'full-media')+'" src="'+src+'" allow="autoplay; encrypted-media" frameborder="0"></iframe>';
+    if(wall) cssSlice(st, tag); else st.innerHTML = tag;
+    return;
+  }
+  /* 4) WEB SAYFASI */
+  if(m.type==='web'){
+    const tag = '<iframe class="'+(wall?'slice-media':'full-media')+'" src="'+esc(m.url)+'" frameborder="0"></iframe>';
+    if(wall) cssSlice(st, tag); else st.innerHTML = tag;
+    return;
+  }
+  /* 5) ŞABLON: SAAT */
+  if(m.type==='tpl_clock'){
+    st.innerHTML = '<div class="tpl tpl-clock" style="background:'+esc(m.bg||'#0B1020')+';color:'+esc(m.color||'#fff')+';"><div class="saat"></div><div class="tarih"></div></div>';
+    const sEl=st.querySelector('.saat'), tEl=st.querySelector('.tarih');
+    const upd=()=>{ const d=new Date(now());
+      if(!sEl.isConnected) return false;
+      sEl.textContent=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2);
+      tEl.textContent=d.toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}); return true; };
+    upd(); const iv=setInterval(()=>{ if(!upd())clearInterval(iv); },250);
+    return;
+  }
+  /* 6e) ŞABLON: GERİ SAYIM */
+  if(m.type==='tpl_countdown'){
+    st.innerHTML = '<div class="tpl" style="background:'+esc(m.bg||'#0B1020')+';color:'+esc(m.color||'#fff')+';">'
+      +'<div style="font-size:5vh;font-weight:700;opacity:.8;">'+esc(m.text||'')+'</div>'
+      +'<div class="cd" style="font-size:15vh;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.15;">…</div></div>';
+    const cd=st.querySelector('.cd');
+    const hedefMs=new Date(m.target).getTime();
+    const upd=()=>{
+      if(!cd.isConnected) return false;
+      let k=hedefMs - now();
+      if(isNaN(hedefMs)){ cd.textContent='tarih hatalı'; return true; }
+      if(k<=0){ cd.textContent='🎉'; cd.style.fontSize='18vh'; return true; }
+      const g=Math.floor(k/86400000); k%=86400000;
+      const sa=Math.floor(k/3600000); k%=3600000;
+      const dk=Math.floor(k/60000); const sn=Math.floor((k%60000)/1000);
+      cd.innerHTML=(g>0? g+'<span style="font-size:5vh;opacity:.7;"> gün </span>':'')+('0'+sa).slice(-2)+':'+('0'+dk).slice(-2)+':'+('0'+sn).slice(-2);
+      return true;
+    };
+    upd(); const iv=setInterval(()=>{ if(!upd())clearInterval(iv); },500);
+    return;
+  }
+  /* 6f) ŞABLON: FİYAT LİSTESİ / MENÜ PANOSU */
+  if(m.type==='tpl_fiyat'){
+    const satir=(m.items||[]).map(it=>
+      '<div style="display:flex;align-items:baseline;gap:2vh;"><span style="font-weight:700;">'+esc(it.ad)+'</span>'
+      +'<span style="flex:1;border-bottom:2px dotted currentColor;opacity:.3;transform:translateY(-0.8vh);"></span>'
+      +'<span style="font-weight:900;color:'+esc(m.accent||'#FFD166')+';">'+esc(it.fiyat)+'</span></div>').join('');
+    st.innerHTML = '<div class="tpl" style="background:'+esc(m.bg||'#0B1020')+';color:'+esc(m.color||'#fff')+';align-items:stretch;justify-content:flex-start;padding:7vh 9vw;">'
+      +'<div style="font-size:6.5vh;font-weight:900;text-align:center;margin-bottom:4vh;color:'+esc(m.accent||'#FFD166')+';">'+esc(m.baslik||'')+'</div>'
+      +'<div class="fy" style="display:flex;flex-direction:column;gap:2.6vh;font-size:4.6vh;overflow:hidden;flex:1;">'+satir+'</div></div>';
+    return;
+  }
+  /* 6g) ŞABLON: DÖVİZ KURLARI (frankfurter.app — anahtarsız) */
+  if(m.type==='tpl_doviz'){
+    st.innerHTML = '<div class="tpl" style="background:'+esc(m.bg||'#0B1020')+';color:'+esc(m.color||'#fff')+';gap:4vh;">'
+      +'<div style="font-size:4.5vh;font-weight:700;opacity:.75;">💱 Döviz Kurları</div>'
+      +'<div class="dv" style="display:flex;gap:8vh;font-size:8vh;font-weight:900;">…</div>'
+      +'<div class="dv-t" style="font-size:2.4vh;opacity:.5;"></div></div>';
+    fetch('https://api.frankfurter.app/latest?from=TRY&to=USD,EUR,GBP',{cache:'no-store'}).then(r=>r.json()).then(j=>{
+      const dv=st.querySelector('.dv'); if(!dv||!dv.isConnected) return;
+      if(j&&j.rates){
+        const tl=k=> (1/j.rates[k]).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
+        dv.innerHTML='<div>$ '+tl('USD')+'</div><div>€ '+tl('EUR')+'</div><div>£ '+tl('GBP')+'</div>';
+        st.querySelector('.dv-t').textContent='1 birim = TL · '+j.date;
+      } else dv.textContent='—';
+    }).catch(()=>{ const dv=st.querySelector('.dv'); if(dv&&dv.isConnected)dv.textContent='kur alınamadı'; });
+    return;
+  }
+  /* 6h) ŞABLON: VERİ TABLOSU (DataSet) */
+  if(m.type==='tpl_dataset'){
+    const ds = datasetsData.find(x=>x.id===m.datasetId);
+    if(!ds){ st.innerHTML='<div class="tpl">Veri tablosu bulunamadı</div>'; return; }
+    const acc = esc(m.accent||'#FFD166');
+    const bas = '<tr>'+ds.cols.map(c=>'<th style="text-align:left;padding:1.2vh 1.5vw;border-bottom:.4vh solid '+acc+';color:'+acc+';font-size:3.4vh;">'+esc(c.label)+'</th>').join('')+'</tr>';
+    const satir = (ds.rows||[]).map((r,i)=>'<tr style="background:'+(i%2?'rgba(255,255,255,.05)':'transparent')+';">'+ds.cols.map(c=>'<td style="padding:1.4vh 1.5vw;font-size:3.8vh;font-weight:600;">'+esc(String(r[c.k]??''))+'</td>').join('')+'</tr>').join('');
+    st.innerHTML = '<div class="tpl" style="background:'+esc(m.bg||'#0B1020')+';color:'+esc(m.color||'#fff')+';align-items:stretch;justify-content:flex-start;padding:5vh 5vw;">'
+      +'<div style="font-size:6vh;font-weight:900;text-align:center;margin-bottom:2.5vh;color:'+acc+';">'+esc(m.baslik||ds.name)+'</div>'
+      +'<div style="flex:1;overflow:hidden;"><table style="width:100%;border-collapse:collapse;">'+bas+satir+'</table></div></div>';
+    return;
+  }
+  /* 6c) ŞABLON: RSS HABER */
+  if(m.type==='tpl_rss'){
+    const hiz={yavas:60,normal:40,hizli:25}[m.speed||'normal']||40;
+    st.innerHTML = '<div class="tpl-ticker" style="background:'+esc(m.bg||'#0B1020')+';color:'+esc(m.color||'#fff')+';"><div class="tk" style="animation-duration:'+hiz+'s;">'+esc(m.name||'Haberler')+' yükleniyor…</div></div>';
+    const tk=st.querySelector('.tk');
+    tk.style.fontSize=(st.clientHeight?Math.max(16,Math.round(st.clientHeight*0.5))+'px':'5vh');
+    fetch('rss.php?u='+encodeURIComponent(m.url),{cache:'no-store'}).then(r=>r.json()).then(j=>{
+      if(!tk.isConnected) return;
+      if(j&&j.ok&&j.items&&j.items.length){
+        const metin=j.items.slice(0,(m.count||10)).join('   •   ');
+        tk.textContent = metin+'   •   '+metin;
+      } else tk.textContent='Haber kaynağına ulaşılamadı ('+esc(m.name||'')+')';
+    }).catch(()=>{ if(tk.isConnected) tk.textContent='Haber kaynağına ulaşılamadı'; });
+    return;
+  }
+  /* 6d) ŞABLON: HAVA DURUMU (Open-Meteo — anahtar gerektirmez) */
+  if(m.type==='tpl_weather'){
+    st.innerHTML = '<div class="tpl" style="background:'+esc(m.bg||'#0B1020')+';color:'+esc(m.color||'#fff')+';">'
+      +'<div class="w-sehir" style="font-size:4.5vh;font-weight:700;opacity:.8;">'+esc(m.city||'')+'</div>'
+      +'<div class="w-ana" style="font-size:16vh;font-weight:900;line-height:1.1;">…</div>'
+      +'<div class="w-gun" style="font-size:3.2vh;opacity:.75;margin-top:2vh;display:flex;gap:4vh;"></div></div>';
+    const kodIkon=c=>{ if(c===0)return'☀️'; if(c<=2)return'🌤️'; if(c===3)return'☁️'; if(c<=48)return'🌫️'; if(c<=67)return'🌧️'; if(c<=77)return'🌨️'; if(c<=82)return'🌦️'; if(c<=86)return'🌨️'; return'⛈️'; };
+    const G=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
+    fetch('https://api.open-meteo.com/v1/forecast?latitude='+m.lat+'&longitude='+m.lon+'&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=auto&forecast_days=4',{cache:'no-store'})
+    .then(r=>r.json()).then(j=>{
+      const ana=st.querySelector('.w-ana'); if(!ana||!ana.isConnected) return;
+      if(j&&j.current){
+        ana.innerHTML = kodIkon(j.current.weather_code)+' '+Math.round(j.current.temperature_2m)+'°';
+        if(j.daily&&j.daily.time){
+          st.querySelector('.w-gun').innerHTML = j.daily.time.slice(1,4).map((t,i)=>{
+            const d=new Date(t);
+            return '<div style="text-align:center;">'+G[d.getDay()]+'<br>'+kodIkon(j.daily.weather_code[i+1])+'<br>'+Math.round(j.daily.temperature_2m_max[i+1])+'° / '+Math.round(j.daily.temperature_2m_min[i+1])+'°</div>';
+          }).join('');
+        }
+      } else ana.textContent='—';
+    }).catch(()=>{ const a=st.querySelector('.w-ana'); if(a&&a.isConnected)a.textContent='—'; });
+    return;
+  }
+  /* 6b) ŞABLON: KAYAN YAZI */
+  if(m.type==='tpl_ticker'){
+    const hiz={yavas:35,normal:22,hizli:12}[m.speed||'normal']||22;
+    st.innerHTML = '<div class="tpl-ticker" style="background:'+esc(m.bg||'#0B1020')+';color:'+esc(m.color||'#fff')+';"><div class="tk" style="animation-duration:'+hiz+'s;">'+esc(m.text||'')+' \u2022 '+esc(m.text||'')+'</div></div>';
+    const tk=st.querySelector('.tk');
+    tk.style.fontSize = (st.clientHeight ? Math.max(16, Math.round(st.clientHeight*0.5))+'px' : '5vh');
+    return;
+  }
+  /* 6) ŞABLON: DUYURU */
+  if(m.type==='tpl_duyuru'){
+    st.innerHTML = '<div class="tpl tpl-duyuru" style="background:'+esc(m.bg||'#5B7CFF')+';color:'+esc(m.color||'#fff')+';"><div class="metin">'+esc(m.text||'')+'</div></div>';
+    return;
+  }
+}
+
+/* CSS dilim: medyayı duvarın tamamına yay, bu ekran kendi penceresinden baksın */
+function cssSlice(st, mediaTag){
+  const w = myWall;
+  const rects = computeTileRects(10000, 10000, w.rows, w.cols, w.bezel||0); // oransal hesap
+  const r = rects[myCell] || rects[0];
+  const scaleX = 10000/r.w, scaleY = 10000/r.h;    // hücre → tam ekran
+  const wrap = document.createElement('div');
+  wrap.className='slice-wrap';
+  wrap.innerHTML = mediaTag;
+  st.appendChild(wrap);
+  const el = wrap.firstElementChild;
+  el.style.width  = (scaleX*100)+'vw';
+  el.style.height = (scaleY*100)+'vh';
+  el.style.left   = (-(r.x/r.w)*100)+'vw';
+  el.style.top    = (-(r.y/r.h)*100)+'vh';
+  if(el.tagName==='IMG'||el.tagName==='VIDEO') el.style.objectFit='fill';
+}
+
+/* ═══════════ GERÇEK ZAMANLI KANAL ═══════════ */
+/* Panelde bir şey kaydedilir kaydedilmez WebSocket ile haber gelir; kanal yoksa
+   FMRT kendiliğinden sürüm yoklamasına düşer, pullConfig yine yedek olarak çalışır. */
+let rtStarted = false;
+function startRealtime(){
+  if(rtStarted || typeof FMRT==='undefined' || !CFG) return;
+  rtStarted = true;
+  const F = CFG.firm;
+  const keys = ['screens','playlists','walls','brand','acil','groups','campaigns','datasets','media']
+                 .map(k=>'ds:'+F+':'+k);
+  FMRT.start({
+    role:'player', firm:F, screenId:CFG.screenId, keys, app:'web',
+    onChange: ()=>{ pullConfig(); },
+    onCommand: (action)=>{
+      if(action==='reload') location.reload();
+      else if(action==='pair-reset'){ localStorage.removeItem(LSK); location.href=location.pathname+'?reset=1'; }
+      else pullConfig();          // refresh / emergency / clear-emergency
+    },
+    onStatus: (s)=>{ if(s.connected) $('offline').style.display='none'; }
+  });
+}
+
+/* ═══════════ BAŞLATMA ═══════════ */
+async function boot(){
+  await syncTime();
+  await pullConfig();
+  await ping();
+  startRealtime();
+  tick();
+  setInterval(tick, 400);
+  setInterval(pullConfig, 10000);
+  setInterval(ping, 30000);
+  setInterval(popGonder, 60000);
+  setInterval(syncTime, 5*60*1000);
+}
+(function init(){
+  // Panel önizleme kipi: ?preview=1&firm=F (&screen=ID | &wall=WID&cell=N | &playlist=PID)
+  const q = new URLSearchParams(location.search);
+  if(q.get('preview')==='1' && q.get('firm')){
+    PREVIEW = { firm:q.get('firm'), screenId:q.get('screen')||null,
+                wallId:q.get('wall')||null, cell:parseInt(q.get('cell')||'0'),
+                playlistId:q.get('playlist')||null };
+    CFG = { firm: PREVIEW.firm, screenId: PREVIEW.screenId || '__pv' };
+    document.body.style.cursor='default';
+    boot();
+    return;
+  }
+  // ?reset=1 → eşleştirmeyi sıfırla
+  if(new URLSearchParams(location.search).get('reset')==='1'){ localStorage.removeItem(LSK); history.replaceState(null,'',location.pathname); }
+  try{ CFG = JSON.parse(localStorage.getItem(LSK)); }catch(e){}
+  // Tam ekran ipucu
+  const fsTry = ()=>{ const d=document.documentElement; if(d.requestFullscreen) d.requestFullscreen().catch(()=>{}); $('fsHint').style.display='none'; };
+  document.addEventListener('click', fsTry);
+  document.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' ') fsTry(); });
+  setTimeout(()=>{ if(!document.fullscreenElement) $('fsHint').style.display='block'; }, 2500);
+  if(CFG && CFG.firm && CFG.screenId) boot(); else startPairing();
+})();
+</script>
+</body>
+</html>

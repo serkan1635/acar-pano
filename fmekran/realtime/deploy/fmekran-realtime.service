@@ -1,0 +1,21 @@
+[Unit]
+Description=FMEkran gercek zamanli sunucu (WebSocket + MySQL)
+After=network.target mysql.service mariadb.service
+
+[Service]
+Type=simple
+# Kurulum yolunu kendi sunucunuza gore duzeltin
+WorkingDirectory=/var/www/fmekran/realtime
+EnvironmentFile=/var/www/fmekran/realtime/.env
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=3
+User=www-data
+Group=www-data
+NoNewPrivileges=true
+PrivateTmp=true
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
